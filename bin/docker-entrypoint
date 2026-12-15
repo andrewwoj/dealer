@@ -12,9 +12,13 @@ if [ -n "$DB_HOST" ]; then
   done
 fi
 
-# When booting the web server, run migrations or initialize the database on first boot.
+# When booting the web server, run migrations if the database exists or initialize on first boot.
 if [ "$1" = "bundle" ] && [ "$2" = "exec" ] && [ "$3" = "puma" ]; then
-  bundle exec rake db:migrate 2>/dev/null || bundle exec rake db:setup
+  if bundle exec rake db:version >/dev/null 2>&1; then
+    bundle exec rake db:migrate
+  else
+    bundle exec rake db:setup
+  fi
 fi
 
 exec "$@"
