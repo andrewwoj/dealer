@@ -4,16 +4,25 @@
       <%= image_tag 'lucid-wordmark.svg', alt: 'Lucid Motors', width: 120, height: 7 %>
       <span>Dealer Operations</span>
     <% end %>
-    <nav class="site-navigation" aria-label="Main navigation">
-      <%= link_to 'Home', root_path, aria: { current: ('page' if current_page?(root_path)) } %>
-      <%= link_to 'Inventory', vehicles_path, aria: { current: ('page' if current_page?(vehicles_path)) } %>
-      <%= link_to 'Contact Us', new_contact_path, aria: { current: ('page' if current_page?(new_contact_path)) } %>
-      <%= link_to 'About', page_path('about'), aria: { current: ('page' if current_page?(page_path('about'))) } %>
-    </nav>
-    <% if user_signed_in? %>
-      <%= link_to 'Sign out', destroy_user_session_path, method: :delete, class: 'site-account' %>
-    <% else %>
-      <%= link_to 'Sign in', new_user_session_path, class: 'site-account' %>
-    <% end %>
+    <button type="button" class="site-menu-toggle collapsed" data-toggle="collapse" data-target="#site-menu" aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+    <div class="site-menu collapse" id="site-menu">
+      <div class="site-menu-inner">
+        <nav class="site-navigation" aria-label="Main navigation">
+          <%= link_to 'Home', root_path, aria: { current: ('page' if current_page?(root_path)) } %>
+          <%= link_to 'Inventory', vehicles_path, aria: { current: ('page' if current_page?(vehicles_path)) } %>
+          <%= link_to 'Contact Us', new_contact_path, aria: { current: ('page' if current_page?(new_contact_path)) } %>
+          <%= link_to 'About', page_path('about'), aria: { current: ('page' if current_page?(page_path('about'))) } %>
+        </nav>
+        <% if user_signed_in? %>
+          <%= link_to 'Sign out', destroy_user_session_path, method: :delete, class: 'site-account' %>
+        <% else %>
+          <%= link_to 'Sign in', new_user_session_path, class: 'site-account' %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </header>

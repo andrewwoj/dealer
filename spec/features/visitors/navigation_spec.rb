@@ -13,4 +13,11 @@ RSpec.feature 'Navigation links', :devise do
     expect(page).to have_content 'Contact Us'
     expect(page).to have_content 'About'
   end
+
+  scenario 'provide a collapsed menu toggle for small screens' do
+    visit root_path
+
+    expect(page).to have_selector 'button[data-toggle="collapse"][data-target="#site-menu"][aria-controls="site-menu"][aria-expanded="false"]'
+    expect(page).to have_selector '#site-menu.collapse nav[aria-label="Main navigation"]'
+  end
 end
