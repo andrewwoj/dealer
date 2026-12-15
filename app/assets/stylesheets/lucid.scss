@@ -3,6 +3,7 @@ $paper: #f7f5f0;
 $line: #ddd7cb;
 $muted: #59564e;
 $serif: "Baskerville", "Palatino Linotype", Georgia, serif;
+$site-mobile-max: 670px;
 
 body { display: flex; flex-direction: column; min-height: 100vh; }
 .site-main { flex: 1 0 auto; }
@@ -71,11 +72,11 @@ h3 { font-size: 26px; }
 .authform + .authform { margin-top: 24px; }
 .auth-links { margin: 16px 0 0; }
 
-@media (min-width: 671px) {
+@media not all and (max-width: $site-mobile-max) {
   .site-menu.collapse, .site-menu.collapsing { display: block; height: auto !important; overflow: visible; }
 }
 
-@media (max-width: 670px) {
+@media (max-width: $site-mobile-max) {
   .site-shell { width: calc(100% - 36px); }
   .site-section { padding-top: 36px; padding-bottom: 48px; }
   h1 { font-size: 42px; }
