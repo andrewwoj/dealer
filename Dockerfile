@@ -16,7 +16,6 @@ RUN printf 'deb http://archive.debian.org/debian jessie main\n' > /etc/apt/sourc
     amd64) NODE_ARCH="x64" ;; \
     arm64) NODE_ARCH="arm64" ;; \
     armhf) NODE_ARCH="armv7l" ;; \
-    armel) NODE_ARCH="armv6l" ;; \
     i386) NODE_ARCH="x86" ;; \
     ppc64el) NODE_ARCH="ppc64le" ;; \
     s390x) NODE_ARCH="s390x" ;; \
