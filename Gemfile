@@ -18,7 +18,7 @@ gem 'high_voltage'
 gem 'aws-sdk', '~> 2.0'
 gem 'paperclip'
 gem 's3_direct_upload'
-gem 'pg'
+gem 'pg', '~> 0.18'
 gem 'annotate'
 
 # other

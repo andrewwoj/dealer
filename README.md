@@ -31,6 +31,37 @@ This application has been designed to be deployed to Heroku (primarily through u
 environments, as no specific Heroku calls are made...although several Heroku add-ons (Rollbar, New Relic, etc) have
 been utilized along with their corresponding gems.
 
+Running with Docker
+-------------------
+
+You can run the application and PostgreSQL using Docker without installing Ruby or PostgreSQL locally:
+
+1. Copy the example environment file (optional — defaults are provided for local development):
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. Build the image:
+
+   ```sh
+   docker-compose build
+   ```
+
+3. Initialize the database (also runs automatically on first boot via `bin/docker-entrypoint`):
+
+   ```sh
+   docker-compose run --rm web bundle exec rake db:setup
+   ```
+
+4. Start the application:
+
+   ```sh
+   docker-compose up
+   ```
+
+The application will be available at `http://localhost:3000`.
+
 Key Features
 ------------
 

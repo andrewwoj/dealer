@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+# Remove a potentially pre-existing server.pid for Rails.
+rm -f /app/tmp/pids/server.pid
+
+# Wait for PostgreSQL to be ready if DB_HOST is set.
+if [ -n "$DB_HOST" ]; then
+  echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT:-5432}..."
+  until pg_isready -h "$DB_HOST" -p "${DB_PORT:-5432}" -U "${DB_USER:-postgres}" >/dev/null 2>&1; do
+    sleep 1
+  done
+fi
+
+# When booting the web server, run migrations if the database exists or initialize on first boot.
+if [ "$1" = "bundle" ] && [ "$2" = "exec" ] && [ "$3" = "puma" ]; then
+  if bundle exec rake db:version >/dev/null 2>&1; then
+    bundle exec rake db:migrate
+  else
+    bundle exec rake db:setup
+  fi
+fi
+
+exec "$@"
