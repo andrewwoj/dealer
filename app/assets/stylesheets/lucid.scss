@@ -1,0 +1,84 @@
+$ink: #20201f;
+$paper: #f7f5f0;
+$line: #ddd7cb;
+$muted: #59564e;
+$serif: "Baskerville", "Palatino Linotype", Georgia, serif;
+
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.site-main { flex: 1 0 auto; }
+.site-shell { width: calc(100% - 64px); max-width: 1240px; margin: 0 auto; }
+.site-section { padding-top: 56px; padding-bottom: 76px; }
+.site-narrow { max-width: 820px; }
+.site-skip:focus { position: fixed; top: 8px; left: 8px; z-index: 10; background: white; padding: 8px 16px; }
+
+h1, h2, h3 { font-family: $serif; font-weight: 400; letter-spacing: -.025em; margin-top: 0; }
+h1 { font-size: 56px; line-height: 1.06; }
+h2 { font-size: 38px; line-height: 1.12; }
+h3 { font-size: 26px; }
+.eyebrow { color: $muted; font-size: 11px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; margin: 0 0 14px; }
+.page-intro { margin-bottom: 32px; }
+.page-intro > :last-child { margin-bottom: 0; }
+.muted { color: $muted; }
+
+.site-header, .site-footer {
+  background: $ink;
+  color: #e5e0d7;
+  a { color: inherit; }
+  a:hover, a:focus { color: white; }
+}
+.site-header-inner, .site-footer-inner { display: flex; align-items: center; gap: 24px; min-height: 74px; }
+.site-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.site-brand:hover, .site-brand:focus { text-decoration: none; }
+.site-brand span, .site-footer span { font-size: 10px; font-weight: 600; letter-spacing: .19em; text-transform: uppercase; }
+.site-navigation { display: flex; align-items: center; gap: 28px; margin: 0 auto; }
+.site-navigation a { padding: 8px 0; white-space: nowrap; }
+.site-navigation [aria-current="page"] { color: white; border-bottom: 1px solid #c6a681; }
+.site-account { border: 1px solid #858079; padding: 7px 16px; white-space: nowrap; }
+.site-account:hover, .site-account:focus { border-color: white; text-decoration: none; }
+.site-footer-inner { min-height: 92px; }
+.site-footer nav { margin-left: auto; display: flex; gap: 24px; }
+.site-message { padding-top: 16px; }
+.site-message .alert { margin-bottom: 0; }
+
+.btn {
+  min-height: 42px;
+  padding: 10px 19px;
+  font-weight: 600;
+  letter-spacing: .035em;
+  white-space: normal;
+}
+.btn-default { background: transparent; border-color: #8a8174; }
+.btn-default:hover, .btn-default:focus { background: #ece6dc; border-color: $ink; }
+.form-control { background-color: #fffefa; box-shadow: none; min-height: 42px; }
+.form-control:focus { box-shadow: 0 0 0 2px #d3c2ac; }
+.panel, .well { border-color: $line; box-shadow: none; }
+.content-surface { background: #fffcf7; border: 1px solid $line; padding: 32px; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.checkbox label { min-height: 24px; }
+
+.authform {
+  max-width: 480px;
+  margin: 0 auto;
+  form { margin: 0; }
+  h1 { font-size: 46px; }
+  fieldset { border-top: 1px solid $line; padding-top: 16px; }
+  .button { @extend .btn; @extend .btn-primary; }
+  .form-actions .button { margin-left: auto; }
+}
+.authform + .authform { margin-top: 24px; }
+.auth-links { margin: 16px 0 0; }
+
+@media (max-width: 670px) {
+  .site-shell { width: calc(100% - 36px); }
+  .site-section { padding-top: 36px; padding-bottom: 48px; }
+  h1 { font-size: 42px; }
+  h2 { font-size: 30px; }
+  .site-header-inner { flex-wrap: wrap; gap: 10px; padding-top: 14px; }
+  .site-account { margin-left: auto; }
+  .site-navigation { order: 1; width: 100%; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .site-navigation a { padding: 9px 0; }
+  .site-footer-inner { flex-wrap: wrap; gap: 14px; padding: 22px 0; }
+  .site-footer nav { width: 100%; margin-left: 0; }
+  .content-surface { padding: 20px; }
+  .authform h1 { font-size: 38px; }
+}

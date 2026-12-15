@@ -1,4 +1,4 @@
-<p class="bg-primary text-center padding-10">Primary Image</p>
+<h2>Primary Image</h2>
 
 <% if @vehicle.has_primary_image? %>
   <%= render partial: 'images/image',
@@ -15,7 +15,7 @@
     } %>
 <% end %>
 
-<p class="bg-primary text-center margin-top-50 padding-10">Other Images</p>
+<h2 class="margin-top-50">Other Images</h2>
 
 <%= render partial: 'images/s3_upload_form',
   locals: {

@@ -14,5 +14,6 @@ RSpec.feature 'Contacts', type: :feature do
     end
     click_button 'Submit'
     expect(page).to have_content 'Your message has been sent.'
+    expect(page).to have_selector '.alert-success[role="alert"]'
   end
 end

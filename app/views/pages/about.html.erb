@@ -1,5 +1,16 @@
-<% content_for :title do %>About<% end %>
-<h3>About Moffitt Motors, Inc.</h3>
-<p>
-This is a placeholder page for Moffitt Motors, Inc. a business owned by Dylan Moffitt.
-</p>
+<% content_for :title, 'About' %>
+
+<section class="site-shell site-section site-narrow">
+  <header class="page-intro">
+    <p class="eyebrow">Dealer Operations</p>
+    <h1>About Lucid Motors</h1>
+  </header>
+  <div class="content-surface">
+    <h2>About this workspace</h2>
+    <p>Browse available vehicles, review their specifications, and contact the dealer team with questions about a listing.</p>
+    <div class="form-actions">
+      <%= link_to 'Browse inventory', vehicles_path, class: 'btn btn-primary' %>
+      <%= link_to 'Contact Us', new_contact_path, class: 'btn btn-default' %>
+    </div>
+  </div>
+</section>

@@ -1,32 +1,31 @@
-<%= form_for @contact do |f| %>
-  <div class="form-group">
-    <%= label(:contact, :name) %>
-    <%= f.text_field :name, required: true, class: 'form-control' %>
-  </div>
-  <div class="form-group">
-    <%= label(:contact, :email) %>
-    <%= f.text_field :email, required: true, class: 'form-control' %>
-  </div>
-  <div class="form-group">
-    <%= label(:contact, :subject) %>
-    <%= f.text_field :subject, required: true, class: 'form-control' %>
-  </div>
-  <div class="form-group">
-    <%= label(:contact, :message) %>
-    <%= f.text_area :message, required: true, class: 'form-control' %>
-  </div>
-  <%= submit_tag 'Submit', class: 'btn btn-default' %>
-<% end %>
+<% content_for :title, 'Contact Us' %>
 
-<div class="row margin-top-50 margin-horizontal-0">
-  <p>For more information contact Tucker. <%= link_to '303-304-1081', 'tel:303-304-1081' %></p>
-</div>
-
-<div class="row margin-horizontal-0">
-  <p>
-    Tucker Merz<br>
-    Moffitt Motors<br>
-    Auto Broker and Consultant<br>
-    <%= link_to '303-304-1081', 'tel:303-304-1081' %>
-  </p>
-</div>
+<section class="site-shell site-section site-narrow">
+  <header class="page-intro">
+    <p class="eyebrow">Lucid Motors / Dealer Operations</p>
+    <h1>Contact Us</h1>
+    <p class="muted">Have a question about a vehicle? Send the dealer team a message.</p>
+  </header>
+  <div class="content-surface">
+    <%= form_for @contact do |f| %>
+      <div class="form-group">
+        <%= f.label :name %>
+        <%= f.text_field :name, required: true, class: 'form-control' %>
+      </div>
+      <div class="form-group">
+        <%= f.label :email %>
+        <%= f.email_field :email, required: true, class: 'form-control' %>
+      </div>
+      <div class="form-group">
+        <%= f.label :subject %>
+        <%= f.text_field :subject, required: true, class: 'form-control' %>
+      </div>
+      <div class="form-group">
+        <%= f.label :message %>
+        <%= f.text_area :message, required: true, rows: 5, class: 'form-control' %>
+      </div>
+      <div class="form-actions"><%= f.submit 'Submit', class: 'btn btn-primary' %></div>
+    <% end %>
+  </div>
+  <p class="auth-links muted">For more information contact Tucker. <%= link_to '303-304-1081', 'tel:303-304-1081' %></p>
+</section>

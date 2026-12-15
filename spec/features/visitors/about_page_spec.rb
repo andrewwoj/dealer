@@ -9,6 +9,6 @@ RSpec.feature 'About page' do
   #   Then I see "About the Website"
   scenario 'Visit the about page' do
     visit 'pages/about'
-    expect(page).to have_content 'About Moffitt Motors, Inc.'
+    expect(page).to have_selector 'h1', text: 'About Lucid Motors'
   end
 end

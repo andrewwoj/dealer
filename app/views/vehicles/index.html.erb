@@ -1,45 +1,52 @@
-<% @vehicles.each do |vehicle| %>
-  <div class="panel panel-default vehicle-listing">
-    <div class="panel-body">
-      <%= link_to vehicle_path(vehicle) do %>
-        <div class="title-row">
-          <div class="col-md-4 col-md-offset-4 text-center">
-            <h3><%= vehicle_title vehicle %></h3>
-          </div>
-          <div class="col-md-4 text-right">
-            <h4><%= humanized_money_with_symbol vehicle.asking_price %></h4>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-3 text-center">
-            <% if vehicle.primary_image %>
-              <%= image_tag(vehicle_main_image(vehicle), class: 'img-thumbnail') %>
-            <% else %>
-              <i class="fa fa-car fa-5x"></i>
-              <p>Image Not Available</p>
-            <% end %>
-          </div>
-          <div class="col-md-1">
-            <div class="vehicle-label">VIN</div><br>
-            <div class="vehicle-label">Mileage</div><br>
-            <div class="vehicle-label">Engine</div><br>
-            <div class="vehicle-label">Trans</div><br>
-            <div class="vehicle-label">Comments</div><br>
-          </div>
-          <div class="col-md-7">
-            <div><%= vehicle.vin %></div><br>
-            <div><%= vehicle.mileage %></div><br>
-            <div><%= vehicle.engine %></div><br>
-            <div><%= vehicle.transmission %></div><br>
-            <div><%= vehicle.comments %></div>
-          </div>
-        </div>
+<% content_for :title, 'Vehicle Inventory' %>
+
+<section class="inventory-hero" aria-labelledby="inventory-title">
+  <div class="site-shell inventory-hero-inner">
+    <p class="eyebrow">Lucid Motors / Dealer Operations</p>
+    <h1 id="inventory-title">Vehicle inventory</h1>
+    <p>Browse available vehicles and review their details.</p>
+    <a class="btn hero-button" href="#available-vehicles">Explore inventory <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<section id="available-vehicles" class="site-shell site-section" aria-labelledby="available-title">
+  <div class="inventory-heading page-intro">
+    <div>
+      <p class="eyebrow">Inventory</p>
+      <h2 id="available-title">Available vehicles</h2>
+    </div>
+    <% if user_signed_in? %>
+      <%= link_to 'New Vehicle', new_vehicle_path, class: 'btn btn-primary' %>
+    <% end %>
+  </div>
+  <% if @vehicles.empty? %>
+    <p class="content-surface">There are no vehicles in inventory right now.</p>
+  <% else %>
+    <div class="inventory-grid">
+      <% @vehicles.each do |vehicle| %>
+        <article class="vehicle-card">
+          <%= link_to vehicle_path(vehicle), class: 'vehicle-card-link' do %>
+            <div class="vehicle-card-photo">
+              <% if vehicle.primary_image %>
+                <%= image_tag vehicle_main_image(vehicle), alt: vehicle_title(vehicle), loading: 'lazy' %>
+              <% else %>
+                <%= render 'vehicles/photo_placeholder' %>
+              <% end %>
+            </div>
+            <div class="vehicle-card-content">
+              <p class="eyebrow vehicle-card-vin">VIN <%= vehicle.vin %></p>
+              <h3><%= vehicle_title(vehicle) %></h3>
+              <div class="vehicle-card-summary">
+                <strong><%= vehicle.asking_price ? humanized_money_with_symbol(vehicle.asking_price) : 'Price not listed' %></strong>
+                <% if vehicle.mileage %><span><%= number_with_delimiter(vehicle.mileage) %> mi</span><% end %>
+              </div>
+              <p class="muted"><%= [vehicle.engine, vehicle.transmission].select(&:present?).join(' · ') %></p>
+              <% if vehicle.comments.present? %><p class="vehicle-card-comments"><%= vehicle.comments %></p><% end %>
+              <span class="vehicle-card-action">View details <span aria-hidden="true">↗</span></span>
+            </div>
+          <% end %>
+        </article>
       <% end %>
     </div>
-  </div>
-<% end %>
-
-<% if user_signed_in? %>
-  <br>
-  <%= link_to 'New Vehicle', new_vehicle_path %>
-<% end %>
+  <% end %>
+</section>

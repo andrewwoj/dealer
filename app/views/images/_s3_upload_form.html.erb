@@ -1,12 +1,13 @@
-<div class="row margin-vert-10">
-  <div class="col-md-2"><%= label %></div>
+<div class="row margin-vert-10 vehicle-image-row">
+  <% file_id = local_assigns[:primary] ? 'primary-image-file' : 'other-image-files' %>
+  <div class="col-md-2"><%= label_tag file_id, label %></div>
   <div class="col-md-10">
     <%= s3_uploader_form id: "s3-uploader#{'-primary' if local_assigns[:primary]}",
       callback_url: vehicle_images_url(vehicle, primary: local_assigns[:primary]),
       callback_param: "image[direct_upload_url]",
       expiration: 24.hours.from_now.utc.iso8601,
       max_file_size: 10.megabytes do %>
-      <%= file_field_tag :file, multiple: !local_assigns[:primary], accept: 'image/*', capture: 'camera' %>
+      <%= file_field_tag :file, id: file_id, multiple: !local_assigns[:primary], accept: 'image/*', capture: 'camera' %>
     <% end %>
   </div>
 </div>
