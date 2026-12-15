@@ -1,11 +1,12 @@
+<% require "json" %>
 default: &default
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
-  port: <%= ENV.fetch("DB_PORT") { 5432 } %>
-  username: <%= ENV.fetch("DB_USER") { "postgres" } %>
-  password: <%= ENV["DB_PASSWORD"] %>
+  host: <%= JSON.dump(ENV.fetch("DB_HOST") { "localhost" }) %>
+  port: <%= ENV.fetch("DB_PORT") { 5432 }.to_i %>
+  username: <%= JSON.dump(ENV.fetch("DB_USER") { "postgres" }) %>
+  password: <%= JSON.dump(ENV["DB_PASSWORD"]) %>
 
 development:
   <<: *default
