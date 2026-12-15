@@ -10,13 +10,13 @@ services:
   web:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - .:/app
     depends_on:
       - db
     environment:
-      RAILS_ENV: ${RAILS_ENV:-development}
+      RAILS_ENV: development
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-postgres}
