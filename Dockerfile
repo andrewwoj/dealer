@@ -12,7 +12,16 @@ RUN printf 'deb http://archive.debian.org/debian jessie main\n' > /etc/apt/sourc
     postgresql-client \
     shared-mime-info \
   && rm -rf /var/lib/apt/lists/* \
-  && NODE_ARCH="$(dpkg --print-architecture | sed 's/amd64/x64/')" \
+  && case "$(dpkg --print-architecture)" in \
+    amd64) NODE_ARCH="x64" ;; \
+    arm64) NODE_ARCH="arm64" ;; \
+    armhf) NODE_ARCH="armv7l" ;; \
+    armel) NODE_ARCH="armv6l" ;; \
+    i386) NODE_ARCH="x86" ;; \
+    ppc64el) NODE_ARCH="ppc64le" ;; \
+    s390x) NODE_ARCH="s390x" ;; \
+    *) echo "Unsupported architecture: $(dpkg --print-architecture)" >&2; exit 1 ;; \
+  esac \
   && curl -fsSL "https://nodejs.org/dist/v8.17.0/node-v8.17.0-linux-${NODE_ARCH}.tar.xz" \
     | tar -xJf - -C /usr/local --strip-components=1
 
