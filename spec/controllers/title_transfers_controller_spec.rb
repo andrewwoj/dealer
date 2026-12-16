@@ -138,6 +138,18 @@ RSpec.describe TitleTransfersController, type: :controller do
       expect(transfer.bill_of_sale_signed).to be(false)
       expect(transfer.status).to eq('pending_requirements')
     end
+
+    it 'refuses to update a transfer that was completed concurrently' do
+      transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA', status: 'compliant')
+      stale_copy = TitleTransfer.find(transfer.id)
+
+      TitleTransfers::Complete.new(transfer).call
+      result = TitleTransfers::Update.new(stale_copy, bill_of_sale_signed: false).call
+
+      expect(result).to be(false)
+      expect(transfer.reload.status).to eq('completed')
+      expect(transfer.bill_of_sale_signed).to be(true)
+    end
   end
 
   describe 'PATCH #complete' do

@@ -20,23 +20,25 @@ module TitleTransfers
     end
 
     def call
-      if title_transfer.completed?
-        title_transfer.errors.add(:base, 'Completed title transfers cannot be modified.')
-        return false
+      title_transfer.with_lock do
+        if title_transfer.completed?
+          title_transfer.errors.add(:base, 'Completed title transfers cannot be modified.')
+          return false
+        end
+
+        title_transfer.assign_attributes(params)
+        reset_vehicle_verifications if title_transfer.vehicle_id_changed?
+        return false unless title_transfer.valid?
+
+        evaluation = RuleEvaluator.new(title_transfer).call
+        title_transfer.assign_attributes(
+          filing_deadline: evaluation.filing_deadline_date,
+          title_fee_cents: evaluation.title_fee_cents,
+          status: evaluation.passed? ? 'compliant' : 'pending_requirements',
+          compliance_summary: evaluation.to_h.to_json
+        )
+        title_transfer.save
       end
-
-      title_transfer.assign_attributes(params)
-      reset_vehicle_verifications if title_transfer.vehicle_id_changed?
-      return false unless title_transfer.valid?
-
-      evaluation = RuleEvaluator.new(title_transfer).call
-      title_transfer.assign_attributes(
-        filing_deadline: evaluation.filing_deadline_date,
-        title_fee_cents: evaluation.title_fee_cents,
-        status: evaluation.passed? ? 'compliant' : 'pending_requirements',
-        compliance_summary: evaluation.to_h.to_json
-      )
-      title_transfer.save
     end
 
     private
