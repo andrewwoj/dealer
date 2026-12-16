@@ -104,12 +104,16 @@ module TitleTransfers
 
     private
 
+    def applicable_filing_deadline_days
+      rule.filing_deadline_days_for(title_transfer.title_type)
+    end
+
     def filing_deadline_date
       return nil unless title_transfer.purchase_date
       if rule.business_days_deadline?
-        add_business_days(title_transfer.purchase_date, rule.filing_deadline_days)
+        add_business_days(title_transfer.purchase_date, applicable_filing_deadline_days)
       else
-        title_transfer.purchase_date + rule.filing_deadline_days.days
+        title_transfer.purchase_date + applicable_filing_deadline_days.days
       end
     end
 
@@ -268,11 +272,11 @@ module TitleTransfers
       if reference_date <= deadline
         days_remaining = (deadline - reference_date).to_i
         Check.new(:filing_deadline, 'Statutory Filing Window', true, 'passed',
-                  "Within #{rule.name}'s #{rule.filing_deadline_days}-#{unit_label} filing window (due #{deadline.strftime('%b %d, %Y')}; #{days_remaining} days remaining).")
+                  "Within #{rule.name}'s #{applicable_filing_deadline_days}-#{unit_label} filing window (due #{deadline.strftime('%b %d, %Y')}; #{days_remaining} days remaining).")
       else
         days_overdue = (reference_date - deadline).to_i
         Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed',
-                  "Past #{rule.name}'s #{rule.filing_deadline_days}-#{unit_label} dealer filing deadline (was due #{deadline.strftime('%b %d, %Y')}, #{days_overdue} days overdue).")
+                  "Past #{rule.name}'s #{applicable_filing_deadline_days}-#{unit_label} dealer filing deadline (was due #{deadline.strftime('%b %d, %Y')}, #{days_overdue} days overdue).")
       end
     end
 

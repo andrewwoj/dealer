@@ -99,6 +99,7 @@ jurisdictions:
     country: US
     agency: California Department of Motor Vehicles (DMV)
     filing_deadline_days: 20
+    used_filing_deadline_days: 30
     electronic_filing: mandatory
     title_fee_cents: 2300
     notarization_required: false

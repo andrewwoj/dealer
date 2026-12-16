@@ -113,5 +113,19 @@ RSpec.describe TitleTransfers::RuleEvaluator do
 
       expect(result.filing_deadline_date).to eq(Date.new(2026, 12, 15))
     end
+
+    it 'applies California 30-day filing window for used vehicles with existing titles' do
+      transfer = build(
+        :title_transfer,
+        vehicle: vehicle,
+        jurisdiction_code: 'CA',
+        title_type: 'existing_title',
+        purchase_date: Date.current - 25.days
+      )
+      result = described_class.new(transfer).call
+
+      expect(result.passed?).to be(true)
+      expect(result.filing_deadline_date).to eq(transfer.purchase_date + 30.days)
+    end
   end
 end

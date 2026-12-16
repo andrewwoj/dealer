@@ -4,8 +4,8 @@ module TitleTransfers
 
     class Rule
       ATTRS = %i[
-        code name country agency filing_deadline_days filing_deadline_unit
-        electronic_filing title_fee_cents notarization_required
+        code name country agency filing_deadline_days used_filing_deadline_days
+        filing_deadline_unit electronic_filing title_fee_cents notarization_required
         bill_of_sale_required odometer_disclosure_required lien_release_required
         vin_inspection_required safety_inspection_required
         emissions_ev_exempt proof_of_insurance_required
@@ -20,6 +20,7 @@ module TitleTransfers
         @country = attrs.fetch('country')
         @agency = attrs.fetch('agency')
         @filing_deadline_days = attrs.fetch('filing_deadline_days').to_i
+        @used_filing_deadline_days = attrs['used_filing_deadline_days'] ? attrs['used_filing_deadline_days'].to_i : nil
         @filing_deadline_unit = attrs.fetch('filing_deadline_unit', 'calendar_days')
         @electronic_filing = attrs.fetch('electronic_filing')
         @title_fee_cents = attrs.fetch('title_fee_cents').to_i
@@ -47,6 +48,14 @@ module TitleTransfers
 
       def business_days_deadline?
         filing_deadline_unit == 'business_days'
+      end
+
+      def filing_deadline_days_for(title_type)
+        if title_type == 'existing_title' && used_filing_deadline_days
+          used_filing_deadline_days
+        else
+          filing_deadline_days
+        end
       end
 
       def country_name
