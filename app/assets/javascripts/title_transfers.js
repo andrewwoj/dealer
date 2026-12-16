@@ -29,13 +29,18 @@ $(document).on('ready turbolinks:load', function() {
   var $submitBtn = $('#title-transfer-submit');
   var $missingWarning = $('#missing-documents-warning');
   var $titleTypeSelect = $('#title_transfer_title_type');
+  var originalVehicleId = String($vehicleSelect.attr('data-original-vehicle-id') || '');
+
+  function isVehicleChanged() {
+    return originalVehicleId !== '' && String($vehicleSelect.val() || '') !== originalVehicleId;
+  }
 
   function syncOwnershipBox() {
     var $box = $('[data-ownership-box="true"]');
     if (!$box.length) { return; }
     var isExisting = $titleTypeSelect.val() === 'existing_title';
     var docType = isExisting ? 'existing_title_document' : 'mso_document';
-    var hasExisting = isExisting ? ($box.attr('data-has-existing-title') === 'true') : ($box.attr('data-has-mso') === 'true');
+    var hasExisting = !isVehicleChanged() && (isExisting ? ($box.attr('data-has-existing-title') === 'true') : ($box.attr('data-has-mso') === 'true'));
     var $input = $box.find('[data-doc-upload-input]');
     var $label = $box.find('.checklist-upload-label');
 
@@ -61,12 +66,13 @@ $(document).on('ready turbolinks:load', function() {
     syncOwnershipBox();
     var missing = [];
     var hasJurisdiction = !!$jurisdiction.val();
+    var vehicleChanged = isVehicleChanged();
 
     $('.checklist-upload-box').each(function() {
       var $row = $(this);
       var required = isRowRequired($row, rule);
       var $input = $row.find('[data-doc-upload-input]');
-      var hasExisting = $row.attr('data-has-existing') === 'true';
+      var hasExisting = !vehicleChanged && ($row.attr('data-has-existing') === 'true');
       var hasSelectedFile = $input.length && $input[0].files && $input[0].files.length > 0;
       var satisfied = hasExisting || hasSelectedFile;
 
@@ -264,8 +270,11 @@ $(document).on('ready turbolinks:load', function() {
     var titleType = $opt.attr('data-title-type');
     $('#title_transfer_sale_price').val(price || '');
     $('#title_transfer_odometer_reading').val(mileage || '');
+    $('.checklist-upload-box [data-doc-upload-input]').val('');
     if (titleType) {
       $('#title_transfer_title_type').val(titleType).trigger('change');
+    } else {
+      validateRequiredUploads(currentRule);
     }
   });
 });

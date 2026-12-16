@@ -33,7 +33,10 @@
                            @title_transfer.vehicle_id
                          ),
                          { prompt: 'Select a vehicle from inventory' },
-                         class: 'form-control', required: true, id: 'title_transfer_vehicle_id' %>
+                         class: 'form-control',
+                         required: true,
+                         id: 'title_transfer_vehicle_id',
+                         data: { original_vehicle_id: (@title_transfer.persisted? ? @title_transfer.vehicle_id_was || @title_transfer.vehicle_id : '') } %>
           </div>
 
           <div class="form-group">
