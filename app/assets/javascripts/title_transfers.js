@@ -223,11 +223,6 @@ $(document).on('ready turbolinks:load', function() {
   });
 
   $(document).on('change', '[data-doc-upload-input]', function() {
-    var $input = $(this);
-    var $box = $input.closest('.checklist-upload-box');
-    if ($input[0].files && $input[0].files.length > 0) {
-      $box.find('input[type="checkbox"]').prop('checked', true);
-    }
     validateRequiredUploads(currentRule);
   });
 
