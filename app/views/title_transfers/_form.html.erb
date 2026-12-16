@@ -1,0 +1,215 @@
+<div class="transfer-workspace">
+  <div class="content-surface">
+    <%= form_for(@title_transfer, html: { class: 'transfer-form' }) do |f| %>
+      <% if @title_transfer.errors.any? %>
+        <div id="error_explanation" class="alert alert-danger">
+          <strong><%= pluralize(@title_transfer.errors.count, 'error') %> prohibited this title transfer from being saved:</strong>
+          <ul>
+            <% @title_transfer.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">1. Vehicle &amp; Sale Details</legend>
+        <div class="transfer-grid">
+          <div class="form-group transfer-span-2">
+            <%= f.label :vehicle_id, 'Vehicle' %>
+            <%= f.select :vehicle_id,
+                         options_for_select(
+                           @available_vehicles.map do |v|
+                             [
+                               "#{vehicle_title(v)} — VIN #{v.vin} (#{v.asking_price ? humanized_money_with_symbol(v.asking_price) : 'No price'})",
+                               v.id,
+                               {
+                                 'data-price' => (v.asking_price ? format('%.2f', v.asking_price.to_f) : ''),
+                                 'data-mileage' => v.mileage.to_s,
+                                 'data-title-type' => (v.mileage.to_i > 100 ? 'existing_title' : 'mso')
+                               }
+                             ]
+                           end,
+                           @title_transfer.vehicle_id
+                         ),
+                         { prompt: 'Select a vehicle from inventory' },
+                         class: 'form-control', required: true, id: 'title_transfer_vehicle_id' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :purchase_date, 'Purchase Date' %>
+            <%= f.date_field :purchase_date, class: 'form-control', required: true %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :sale_price, 'Sale Price (USD)' %>
+            <%= f.text_field :sale_price, class: 'form-control', required: true, placeholder: '78900.00' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :odometer_reading, 'Odometer Reading (miles)' %>
+            <%= f.number_field :odometer_reading, class: 'form-control', required: true, min: 0 %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :title_type, 'Current Ownership Document' %>
+            <%= f.select :title_type,
+                         [
+                           ['Manufacturer Statement of Origin (MSO — New)', 'mso'],
+                           ['Existing Certificate of Title (Pre-Owned / Demo)', 'existing_title']
+                         ],
+                         {},
+                         class: 'form-control' %>
+          </div>
+
+          <div class="form-group transfer-span-2">
+            <div class="checkbox">
+              <label>
+                <%= f.check_box :has_lien, id: 'title_transfer_has_lien' %>
+                Vehicle has an active lien / payoff requiring lien release
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group transfer-span-2" id="lienholder-name-group" style="<%= 'display:none;' unless @title_transfer.has_lien? %>">
+            <%= f.label :lienholder_name, 'Lienholder Name' %>
+            <%= f.text_field :lienholder_name, class: 'form-control', placeholder: 'e.g. Lucid Financial Services' %>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">2. Buyer &amp; Governing Jurisdiction</legend>
+        <div class="transfer-grid">
+          <div class="form-group transfer-span-2">
+            <%= f.label :buyer_name, 'Buyer Full Legal Name' %>
+            <%= f.text_field :buyer_name, class: 'form-control', required: true, placeholder: 'Jordan Patel' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_email, 'Buyer Email (optional)' %>
+            <%= f.email_field :buyer_email, class: 'form-control', placeholder: 'buyer@example.com' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_phone, 'Buyer Phone (optional)' %>
+            <%= f.telephone_field :buyer_phone, class: 'form-control', placeholder: '(555) 123-4567' %>
+          </div>
+
+          <div class="form-group transfer-span-2">
+            <%= f.label :buyer_address, 'Street Address' %>
+            <%= f.text_field :buyer_address, class: 'form-control', required: true, placeholder: '7373 Gateway Blvd' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_city, 'City' %>
+            <%= f.text_field :buyer_city, class: 'form-control', required: true, placeholder: 'Newark' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :jurisdiction_code, 'State / Canadian Province' %>
+            <%= f.select :jurisdiction_code,
+                         grouped_options_for_select(@jurisdiction_options, @title_transfer.jurisdiction_code),
+                         { prompt: 'Select US State or Canadian Province' },
+                         class: 'form-control', required: true, id: 'title_transfer_jurisdiction_code' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_postal_code, 'ZIP / Postal Code' %>
+            <%= f.text_field :buyer_postal_code, class: 'form-control', required: true, placeholder: '94560 or M5V 2T6' %>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">3. Dealer Compliance Checklist</legend>
+        <p class="muted small">Check the documents and verifications completed so far. Requirements highlighted as <strong>Required</strong> apply to the selected state or province.</p>
+        <div class="transfer-checklist-inputs">
+          <div class="checkbox" data-rule-flag="always">
+            <label>
+              <%= f.check_box :title_document_verified %>
+              Ownership Document (MSO or Existing Title) Verified on File
+              <span class="checklist-tag checklist-tag-req">Required</span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="bill_of_sale_required">
+            <label>
+              <%= f.check_box :bill_of_sale_signed %>
+              Dealer Bill of Sale Signed by Dealer &amp; Buyer
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="odometer_disclosure_required">
+            <label>
+              <%= f.check_box :odometer_disclosure_signed %>
+              Odometer Disclosure Statement Signed
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="notarization_required">
+            <label>
+              <%= f.check_box :notarization_completed %>
+              Notarized Title Assignment / Application Completed
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="has_lien">
+            <label>
+              <%= f.check_box :lien_release_verified %>
+              Lien Release / Payoff Letter Verified
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="vin_inspection_required">
+            <label>
+              <%= f.check_box :vin_inspection_completed %>
+              Physical VIN Verification / Inspection Completed
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="safety_inspection_required">
+            <label>
+              <%= f.check_box :safety_inspection_completed %>
+              State / Provincial Safety Inspection Certificate Verified
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="proof_of_insurance_required">
+            <label>
+              <%= f.check_box :proof_of_insurance_verified %>
+              Buyer Proof of Insurance Verified
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+
+          <div class="checkbox" data-rule-flag="customs_riv_required">
+            <label>
+              <%= f.check_box :customs_riv_cleared %>
+              Canada Customs (CBSA) &amp; Transport Canada RIV Form 1 Cleared
+              <span class="checklist-tag" data-flag-badge></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group transfer-notes-group">
+          <%= f.label :notes, 'Internal Compliance Notes (optional)' %>
+          <%= f.text_area :notes, rows: 3, class: 'form-control', placeholder: 'e.g. Dealer ELT reference number, county clerk office, or pending buyer item' %>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <%= link_to 'Cancel', (@title_transfer.persisted? ? title_transfer_path(@title_transfer) : title_transfers_path), class: 'btn btn-default' %>
+        <%= f.submit 'Run Ruleset Check & Save', class: 'btn btn-primary' %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render 'rule_preview', rule: @selected_rule %>
+</div>

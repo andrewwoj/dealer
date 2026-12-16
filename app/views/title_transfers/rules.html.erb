@@ -1,0 +1,86 @@
+<% content_for :title, 'State & Canada Title Transfer Ruleset' %>
+
+<section class="site-shell site-section">
+  <%= link_to '← Back to Title Transfers', title_transfers_path, class: 'vehicle-breadcrumb' %>
+  <div class="inventory-heading page-intro">
+    <div>
+      <p class="eyebrow">Governing Rules Reference</p>
+      <h1>50 US States &amp; Canada ruleset</h1>
+      <p class="muted">Dealer-to-buyer title transfer requirements for all 50 US states and all 13 Canadian provinces &amp; territories (<%= @rules.size %> shown).</p>
+    </div>
+    <%= link_to 'New Title Transfer', new_title_transfer_path, class: 'btn btn-primary' %>
+  </div>
+
+  <%= form_tag rules_title_transfers_path, method: :get, class: 'transfer-filters content-surface' do %>
+    <div class="transfer-filter-field">
+      <label for="country">Country</label>
+      <%= select_tag :country,
+                     options_for_select(
+                       [
+                         ['All (US + Canada)', ''],
+                         ['United States (50 States)', 'US'],
+                         ['Canada (13 Provinces & Territories)', 'CA']
+                       ],
+                       @country_filter
+                     ),
+                     class: 'form-control' %>
+    </div>
+    <div class="transfer-filter-field">
+      <label for="q">Search State, Province, or Agency</label>
+      <%= text_field_tag :q, @query, class: 'form-control', placeholder: 'e.g. California, OH, Ontario, ICBC' %>
+    </div>
+    <div class="transfer-filter-actions">
+      <%= submit_tag 'Search', class: 'btn btn-primary' %>
+      <% if @country_filter.present? || @query.present? %>
+        <%= link_to 'Reset', rules_title_transfers_path, class: 'btn btn-default' %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="content-surface transfer-table-wrap">
+    <table class="table transfer-table">
+      <thead>
+        <tr>
+          <th>Jurisdiction</th>
+          <th>Governing Agency</th>
+          <th>Deadline</th>
+          <th>Title Fee</th>
+          <th>Filing Mode</th>
+          <th>Key Requirements</th>
+          <th>Required Forms</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @rules.each do |rule| %>
+          <tr>
+            <td>
+              <strong><%= rule.name %></strong> (<%= rule.code %>)<br>
+              <span class="muted small"><%= rule.country_name %></span>
+            </td>
+            <td class="small"><%= rule.agency %></td>
+            <td><%= rule.filing_deadline_days %> days</td>
+            <td><%= format_fee_cents(rule.title_fee_cents, rule.currency_code) %></td>
+            <td class="small"><%= rule.electronic_filing.humanize %></td>
+            <td class="small">
+              <ul class="rule-compact-list">
+                <% if rule.notarization_required %><li><strong>Notarization</strong></li><% end %>
+                <% if rule.vin_inspection_required %><li>VIN Inspection</li><% end %>
+                <% if rule.safety_inspection_required %><li>Safety Inspection</li><% end %>
+                <% if rule.proof_of_insurance_required %><li>Proof of Insurance</li><% end %>
+                <% if rule.customs_riv_required %><li><strong>Canada RIV Form 1</strong></li><% end %>
+                <% if rule.emissions_ev_exempt %><li class="muted">EV Emissions Exempt</li><% end %>
+              </ul>
+            </td>
+            <td class="small">
+              <ul class="rule-compact-list">
+                <% rule.required_forms.each do |form_name| %>
+                  <li><%= form_name %></li>
+                <% end %>
+              </ul>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

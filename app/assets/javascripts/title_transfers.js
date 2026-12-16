@@ -1,0 +1,155 @@
+$(document).on('ready turbolinks:load', function() {
+  var $jurisdiction = $('#title_transfer_jurisdiction_code');
+  var $panel = $('#jurisdiction-rules-panel');
+  var $vehicleSelect = $('#title_transfer_vehicle_id');
+  var $hasLien = $('#title_transfer_has_lien');
+  var $lienGroup = $('#lienholder-name-group');
+
+  if (!$jurisdiction.length) { return; }
+
+  function escapeHtml(text) {
+    return String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatFee(cents, currency) {
+    return '$' + (Number(cents || 0) / 100).toFixed(2) + ' ' + escapeHtml(currency || 'USD');
+  }
+
+  function filingLabel(mode) {
+    if (mode === 'mandatory') { return 'Mandatory Electronic (ETR/ELT)'; }
+    if (mode === 'optional') { return 'Optional Electronic / Paper'; }
+    return 'Paper / County Clerk Filing';
+  }
+
+  function updateChecklistBadges(rule) {
+    var hasLien = $hasLien.is(':checked');
+    $('[data-rule-flag]').each(function() {
+      var $row = $(this);
+      var flag = $row.data('rule-flag');
+      var $badge = $row.find('[data-flag-badge]');
+      if (!$badge.length) { return; }
+
+      var required = false;
+      if (flag === 'has_lien') {
+        required = hasLien;
+      } else if (rule) {
+        required = !!rule[flag];
+      }
+
+      if (!rule && flag !== 'has_lien') {
+        $badge.text('').removeClass('checklist-tag-req checklist-tag-opt');
+      } else if (required) {
+        $badge.text('Required').removeClass('checklist-tag-opt').addClass('checklist-tag-req');
+      } else {
+        $badge.text('Not required').removeClass('checklist-tag-req').addClass('checklist-tag-opt');
+      }
+    });
+  }
+
+  function renderRulePanel(rule) {
+    var formsHtml = (rule.required_forms || []).map(function(f) {
+      return '<li>' + escapeHtml(f) + '</li>';
+    }).join('');
+
+    var tempTag = rule.temporary_tag_days > 0
+      ? rule.temporary_tag_days + ' days'
+      : 'None (direct registration)';
+
+    var pills = [
+      { label: 'Notarization', req: rule.notarization_required },
+      { label: 'VIN Inspection', req: rule.vin_inspection_required },
+      { label: 'Safety Inspection', req: rule.safety_inspection_required },
+      { label: 'Proof of Insurance', req: rule.proof_of_insurance_required }
+    ];
+
+    var pillsHtml = pills.map(function(p) {
+      return '<li class="rule-pill ' + (p.req ? 'rule-pill-req' : 'rule-pill-opt') + '">' +
+        escapeHtml(p.label) + ': ' + (p.req ? 'Required' : 'Not required') + '</li>';
+    }).join('');
+
+    if (rule.customs_riv_required) {
+      pillsHtml += '<li class="rule-pill rule-pill-req">Canada Customs / RIV Form 1: Required</li>';
+    }
+    if (rule.emissions_ev_exempt) {
+      pillsHtml += '<li class="rule-pill rule-pill-exempt">EV Emissions: Exempt</li>';
+    }
+
+    var html =
+      '<p class="eyebrow">Governing ruleset</p>' +
+      '<h3>' + escapeHtml(rule.name) + ' (' + escapeHtml(rule.code) + ')</h3>' +
+      '<p class="muted">' + escapeHtml(rule.agency) + '</p>' +
+      '<dl class="vehicle-specs">' +
+        '<div><dt>Country</dt><dd>' + escapeHtml(rule.country_name) + '</dd></div>' +
+        '<div><dt>Filing Window</dt><dd>' + escapeHtml(rule.filing_deadline_days) + ' calendar days</dd></div>' +
+        '<div><dt>Filing Mode</dt><dd>' + escapeHtml(filingLabel(rule.electronic_filing)) + '</dd></div>' +
+        '<div><dt>Base Title Fee</dt><dd>' + formatFee(rule.title_fee_cents, rule.currency_code) + '</dd></div>' +
+        '<div><dt>Temp Tag</dt><dd>' + escapeHtml(tempTag) + '</dd></div>' +
+      '</dl>' +
+      '<div class="rule-preview-section">' +
+        '<p class="eyebrow">Key dealer requirements</p>' +
+        '<ul class="rule-pill-list">' + pillsHtml + '</ul>' +
+      '</div>' +
+      '<div class="rule-preview-section">' +
+        '<p class="eyebrow">Required forms</p>' +
+        '<ul class="rule-forms-list">' + formsHtml + '</ul>' +
+      '</div>' +
+      '<p class="muted small">' + escapeHtml(rule.notes) + '</p>';
+
+    $panel.html(html);
+  }
+
+  var currentRule = null;
+
+  function fetchRule(code) {
+    if (!code) {
+      currentRule = null;
+      updateChecklistBadges(null);
+      return;
+    }
+    var template = $panel.data('rules-url-template');
+    if (!template) { return; }
+    var url = template.replace('__CODE__', encodeURIComponent(code));
+    $.getJSON(url).done(function(rule) {
+      currentRule = rule;
+      renderRulePanel(rule);
+      updateChecklistBadges(rule);
+    });
+  }
+
+  $jurisdiction.on('change', function() {
+    fetchRule($(this).val());
+  });
+
+  if ($jurisdiction.val()) {
+    fetchRule($jurisdiction.val());
+  }
+
+  $hasLien.on('change', function() {
+    if ($(this).is(':checked')) {
+      $lienGroup.show();
+    } else {
+      $lienGroup.hide();
+    }
+    updateChecklistBadges(currentRule);
+  });
+
+  $vehicleSelect.on('change', function() {
+    var $opt = $(this).find('option:selected');
+    var price = $opt.data('price');
+    var mileage = $opt.data('mileage');
+    var titleType = $opt.data('title-type');
+    if (price !== undefined && price !== '') {
+      $('#title_transfer_sale_price').val(price);
+    }
+    if (mileage !== undefined && mileage !== '') {
+      $('#title_transfer_odometer_reading').val(mileage);
+    }
+    if (titleType) {
+      $('#title_transfer_title_type').val(titleType);
+    }
+  });
+});

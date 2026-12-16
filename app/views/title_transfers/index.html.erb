@@ -1,0 +1,101 @@
+<% content_for :title, 'Title Transfers' %>
+
+<section class="site-shell site-section">
+  <div class="inventory-heading page-intro">
+    <div>
+      <p class="eyebrow">Dealer Operations / Compliance</p>
+      <h1>Title transfers</h1>
+      <p class="muted">Manage dealer-to-buyer title transfers evaluated against governing rules for all 50 US states and Canada.</p>
+    </div>
+    <div class="transfer-header-actions">
+      <%= link_to 'State & Canada Ruleset', rules_title_transfers_path, class: 'btn btn-default' %>
+      <%= link_to 'New Title Transfer', new_title_transfer_path, class: 'btn btn-primary' %>
+    </div>
+  </div>
+
+  <%= form_tag title_transfers_path, method: :get, class: 'transfer-filters content-surface' do %>
+    <div class="transfer-filter-field">
+      <label for="status">Status</label>
+      <%= select_tag :status,
+                     options_for_select(
+                       [
+                         ['All statuses', ''],
+                         ['Pending Requirements', 'pending_requirements'],
+                         ['Compliant — Ready to Complete', 'compliant'],
+                         ['Completed', 'completed']
+                       ],
+                       @status_filter
+                     ),
+                     class: 'form-control' %>
+    </div>
+    <div class="transfer-filter-field">
+      <label for="jurisdiction_code">Jurisdiction</label>
+      <%= select_tag :jurisdiction_code,
+                     grouped_options_for_select(TitleTransfers::Ruleset.grouped_options_for_select, @jurisdiction_filter),
+                     include_blank: 'All 50 US States & Canada',
+                     class: 'form-control' %>
+    </div>
+    <div class="transfer-filter-actions">
+      <%= submit_tag 'Filter', class: 'btn btn-primary' %>
+      <% if @status_filter.present? || @jurisdiction_filter.present? %>
+        <%= link_to 'Reset', title_transfers_path, class: 'btn btn-default' %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @title_transfers.empty? %>
+    <div class="content-surface transfer-empty">
+      <h3>No title transfers yet</h3>
+      <p class="muted">Start a title transfer when a buyer purchases a vehicle to check compliance against their state or province's governing rules.</p>
+      <%= link_to 'Start a Title Transfer', new_title_transfer_path, class: 'btn btn-primary' %>
+    </div>
+  <% else %>
+    <div class="content-surface transfer-table-wrap">
+      <table class="table transfer-table">
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Buyer</th>
+            <th>Jurisdiction</th>
+            <th>Sale Price</th>
+            <th>Filing Deadline</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @title_transfers.each do |transfer| %>
+            <% eval_result = transfer.evaluate_rules %>
+            <tr>
+              <td>
+                <strong><%= vehicle_title(transfer.vehicle) %></strong><br>
+                <span class="muted small">VIN <%= transfer.vehicle.vin %></span>
+              </td>
+              <td>
+                <%= transfer.buyer_name %><br>
+                <span class="muted small"><%= transfer.buyer_city %>, <%= transfer.jurisdiction_code %></span>
+              </td>
+              <td>
+                <strong><%= transfer.jurisdiction_name %></strong><br>
+                <span class="muted small"><%= transfer.country_name %> · <%= eval_result.passed_count %>/<%= eval_result.total_required_count %> rules passed</span>
+              </td>
+              <td><%= humanized_money_with_symbol(transfer.sale_price) %></td>
+              <td>
+                <%= transfer.filing_deadline ? transfer.filing_deadline.strftime('%b %d, %Y') : '—' %><br>
+                <span class="muted small">Purchased <%= transfer.purchase_date.strftime('%b %d, %Y') %></span>
+              </td>
+              <td>
+                <span class="<%= title_transfer_status_badge_class(transfer.status) %>">
+                  <%= title_transfer_status_label(transfer.status) %>
+                </span>
+              </td>
+              <td class="text-right">
+                <%= link_to 'Manage', title_transfer_path(transfer), class: 'btn btn-default btn-sm' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

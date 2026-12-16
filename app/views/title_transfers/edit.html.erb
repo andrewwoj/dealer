@@ -1,0 +1,12 @@
+<% content_for :title, "Edit Title Transfer ##{@title_transfer.id}" %>
+
+<section class="site-shell site-section">
+  <%= link_to '← Back to Title Transfer', title_transfer_path(@title_transfer), class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Title Transfer #<%= @title_transfer.id %></p>
+    <h1>Update title transfer</h1>
+    <p class="muted">Update buyer details, jurisdiction, or verified compliance items and re-run the governing ruleset check.</p>
+  </header>
+
+  <%= render 'form' %>
+</section>

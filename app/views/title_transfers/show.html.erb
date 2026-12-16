@@ -1,0 +1,167 @@
+<% content_for :title, "Title Transfer ##{@title_transfer.id} — #{@rule.name}" %>
+
+<section class="site-shell site-section">
+  <%= link_to '← Back to Title Transfers', title_transfers_path, class: 'vehicle-breadcrumb' %>
+
+  <div class="inventory-heading page-intro">
+    <div>
+      <p class="eyebrow">Title Transfer #<%= @title_transfer.id %> · <%= @rule.name %> (<%= @rule.code %>)</p>
+      <h1><%= vehicle_title(@title_transfer.vehicle) %></h1>
+      <p class="muted">
+        Buyer: <strong><%= @title_transfer.buyer_name %></strong> ·
+        VIN <code><%= @title_transfer.vehicle.vin %></code> ·
+        Governing Agency: <strong><%= @rule.agency %></strong>
+      </p>
+    </div>
+    <div>
+      <span class="<%= title_transfer_status_badge_class(@title_transfer.status) %> transfer-badge-lg">
+        <%= title_transfer_status_label(@title_transfer.status) %>
+      </span>
+    </div>
+  </div>
+
+  <div class="transfer-summary-grid">
+    <div class="content-surface transfer-stat">
+      <p class="eyebrow">Ruleset Check</p>
+      <h3><%= @evaluation.passed_count %> / <%= @evaluation.total_required_count %></h3>
+      <p class="muted small"><%= @evaluation.passed? ? 'All required rules satisfied' : "#{@evaluation.failed_count} required rule(s) missing" %></p>
+    </div>
+    <div class="content-surface transfer-stat">
+      <p class="eyebrow">Filing Deadline</p>
+      <h3><%= @evaluation.filing_deadline_date ? @evaluation.filing_deadline_date.strftime('%b %d, %Y') : '—' %></h3>
+      <p class="muted small"><%= @rule.filing_deadline_days %> calendar days from purchase (<%= @title_transfer.purchase_date.strftime('%b %d, %Y') %>)</p>
+    </div>
+    <div class="content-surface transfer-stat">
+      <p class="eyebrow">Base Title Fee</p>
+      <h3><%= format_fee_cents(@rule.title_fee_cents, @rule.currency_code) %></h3>
+      <p class="muted small"><%= electronic_filing_label(@rule.electronic_filing) %></p>
+    </div>
+    <div class="content-surface transfer-stat">
+      <p class="eyebrow">Temp Tag Window</p>
+      <h3><%= @rule.temporary_tag_days > 0 ? "#{@rule.temporary_tag_days} days" : 'None' %></h3>
+      <p class="muted small"><%= @rule.temporary_tag_days > 0 ? 'Dealer temporary registration' : 'Direct registration required' %></p>
+    </div>
+  </div>
+
+  <div class="transfer-workspace">
+    <div class="content-surface">
+      <div class="transfer-section-header">
+        <div>
+          <p class="eyebrow"><%= @rule.name %> (<%= @rule.code %>) Governing Ruleset</p>
+          <h2>Compliance evaluation</h2>
+        </div>
+        <% unless @title_transfer.completed? %>
+          <%= link_to 'Edit Details & Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-default' %>
+        <% end %>
+      </div>
+
+      <ul class="rule-check-list">
+        <% @evaluation.checks.each do |check| %>
+          <li class="rule-check-item rule-check-item-<%= check.status %>">
+            <div class="rule-check-header">
+              <strong><%= check.label %></strong>
+              <span class="<%= rule_check_badge_class(check.status) %>"><%= rule_check_badge_label(check.status) %></span>
+            </div>
+            <p class="muted small"><%= check.message %></p>
+          </li>
+        <% end %>
+      </ul>
+
+      <% unless @title_transfer.completed? %>
+        <div class="transfer-completion-box">
+          <h3>Complete title transfer</h3>
+          <% if @evaluation.passed? %>
+            <p class="muted">
+              All governing requirements for <strong><%= @rule.name %></strong> have passed.
+              Completing this transfer records the compliance snapshot (no external emails or notifications are sent in this demo).
+            </p>
+            <%= form_tag complete_title_transfer_path(@title_transfer), method: :patch, class: 'transfer-complete-form' do %>
+              <div class="checkbox">
+                <label>
+                  <%= hidden_field_tag :archive_vehicle, '0' %>
+                  <%= check_box_tag :archive_vehicle, '1', @title_transfer.vehicle.active? %>
+                  Archive vehicle from active inventory upon completion
+                </label>
+              </div>
+              <%= submit_tag 'Complete Title Transfer', class: 'btn btn-primary' %>
+            <% end %>
+          <% else %>
+            <p class="muted">
+              <strong><%= @evaluation.failed_count %> required <%= @rule.name %> rule(s)</strong> must be verified before this title transfer can be completed.
+              Update the checklist to satisfy the missing items above.
+            </p>
+            <%= link_to 'Update Compliance Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-primary' %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="transfer-completion-box transfer-completed-banner">
+          <h3>Transfer completed</h3>
+          <p class="muted">
+            Completed on <strong><%= @title_transfer.completed_at.strftime('%B %d, %Y at %I:%M %p %Z') %></strong>.
+            All <%= @rule.name %> (<%= @rule.code %>) dealer-to-buyer rules passed.
+          </p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="transfer-side-column">
+      <div class="content-surface">
+        <p class="eyebrow">Required <%= @rule.name %> Forms</p>
+        <ul class="rule-forms-list">
+          <% @rule.required_forms.each do |form_name| %>
+            <li><%= form_name %></li>
+          <% end %>
+        </ul>
+        <p class="muted small"><%= @rule.notes %></p>
+      </div>
+
+      <div class="content-surface">
+        <p class="eyebrow">Buyer &amp; Transaction Summary</p>
+        <dl class="vehicle-specs">
+          <div>
+            <dt>Buyer</dt>
+            <dd><%= @title_transfer.buyer_name %></dd>
+          </div>
+          <div>
+            <dt>Address</dt>
+            <dd><%= @title_transfer.buyer_address %><br><%= @title_transfer.buyer_city %>, <%= @title_transfer.jurisdiction_code %> <%= @title_transfer.buyer_postal_code %><br><%= @rule.country_name %></dd>
+          </div>
+          <% if @title_transfer.buyer_email.present? %>
+            <div>
+              <dt>Email</dt>
+              <dd><%= @title_transfer.buyer_email %></dd>
+            </div>
+          <% end %>
+          <% if @title_transfer.buyer_phone.present? %>
+            <div>
+              <dt>Phone</dt>
+              <dd><%= @title_transfer.buyer_phone %></dd>
+            </div>
+          <% end %>
+          <div>
+            <dt>Sale Price</dt>
+            <dd><%= humanized_money_with_symbol(@title_transfer.sale_price) %></dd>
+          </div>
+          <div>
+            <dt>Odometer</dt>
+            <dd><%= number_with_delimiter(@title_transfer.odometer_reading) %> mi</dd>
+          </div>
+          <div>
+            <dt>Document Type</dt>
+            <dd><%= @title_transfer.title_type == 'mso' ? 'Manufacturer Statement of Origin (MSO)' : 'Existing Certificate of Title' %></dd>
+          </div>
+          <div>
+            <dt>Active Lien</dt>
+            <dd><%= @title_transfer.has_lien? ? "Yes (#{@title_transfer.lienholder_name})" : 'No' %></dd>
+          </div>
+          <% if @title_transfer.notes.present? %>
+            <div>
+              <dt>Notes</dt>
+              <dd><%= @title_transfer.notes %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
