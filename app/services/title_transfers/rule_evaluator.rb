@@ -130,9 +130,11 @@ module TitleTransfers
     def call
       raise ArgumentError, "Unknown jurisdiction: #{title_transfer.jurisdiction_code}" unless rule
 
+      @uploaded_by_type = load_uploaded_documents_by_type
       doc_requirements = evaluate_document_requirements
 
       checks = [
+        check_title_application,
         check_title_document,
         check_bill_of_sale,
         check_odometer_disclosure,
@@ -143,14 +145,30 @@ module TitleTransfers
         check_proof_of_insurance,
         check_customs_riv,
         check_emissions_ev_exemption,
-        check_filing_deadline,
-        check_required_documents(doc_requirements)
+        check_filing_deadline
       ]
 
       Result.new(rule, checks, filing_deadline_date, rule.title_fee_cents, doc_requirements)
     end
 
     private
+
+    def document_uploaded?(document_type)
+      (@uploaded_by_type[document_type.to_s] || []).any?
+    end
+
+    def load_uploaded_documents_by_type
+      uploaded_docs = if title_transfer.persisted? && !title_transfer.vehicle_id_changed?
+                        persisted_docs = title_transfer.documents.without_file_data.recent.to_a
+                        unsaved_docs = title_transfer.documents.target.select(&:new_record?)
+                        persisted_docs + unsaved_docs
+                      elsif title_transfer.persisted?
+                        title_transfer.documents.target.select(&:new_record?)
+                      else
+                        title_transfer.documents.to_a
+                      end
+      uploaded_docs.group_by(&:document_type)
+    end
 
     def applicable_filing_deadline_days
       rule.filing_deadline_days_for(title_transfer.title_type)
@@ -175,38 +193,51 @@ module TitleTransfers
       date
     end
 
+    def check_title_application
+      primary_form = rule.required_forms.first
+      label = primary_form.present? ? "#{rule.name} Title Application (#{primary_form})" : "#{rule.name} Title Application"
+      if document_uploaded?('title_application')
+        Check.new(:title_application, label, true, 'passed',
+                  "#{label} uploaded on file for #{rule.agency}.")
+      else
+        Check.new(:title_application, label, true, 'failed',
+                  "#{label} must be uploaded before submitting to #{rule.agency}.")
+      end
+    end
+
     def check_title_document
+      doc_type = title_transfer.title_type == 'existing_title' ? 'existing_title_document' : 'mso_document'
       doc_name = title_transfer.title_type == 'mso' ? 'Manufacturer Statement of Origin (MSO)' : 'Existing Certificate of Title'
-      if title_transfer.title_document_verified?
+      if document_uploaded?(doc_type)
         Check.new(:title_document, 'Ownership Document (MSO / Title)', true, 'passed',
-                  "#{doc_name} verified on file for #{rule.name} transfer.")
+                  "#{doc_name} uploaded on file for #{rule.name} transfer.")
       else
         Check.new(:title_document, 'Ownership Document (MSO / Title)', true, 'failed',
-                  "#{doc_name} must be verified on file before submitting to #{rule.agency}.")
+                  "#{doc_name} must be uploaded before submitting to #{rule.agency}.")
       end
     end
 
     def check_bill_of_sale
       return not_applicable(:bill_of_sale, 'Dealer Bill of Sale', "Not required by #{rule.name}.") unless rule.bill_of_sale_required
 
-      if title_transfer.bill_of_sale_signed?
+      if document_uploaded?('bill_of_sale')
         Check.new(:bill_of_sale, 'Dealer Bill of Sale', true, 'passed',
-                  "Signed dealer bill of sale verified for #{rule.name}.")
+                  "Signed dealer bill of sale uploaded for #{rule.name}.")
       else
         Check.new(:bill_of_sale, 'Dealer Bill of Sale', true, 'failed',
-                  "#{rule.agency} requires a signed dealer bill of sale.")
+                  "#{rule.agency} requires a signed dealer bill of sale document.")
       end
     end
 
     def check_odometer_disclosure
       return not_applicable(:odometer_disclosure, 'Odometer Disclosure Statement', "Not required by #{rule.name}.") unless rule.odometer_disclosure_required
 
-      if title_transfer.odometer_disclosure_signed? && title_transfer.odometer_reading.present?
+      if document_uploaded?('odometer_disclosure') && title_transfer.odometer_reading.present?
         Check.new(:odometer_disclosure, 'Odometer Disclosure Statement', true, 'passed',
-                  "Odometer disclosure signed (#{title_transfer.odometer_reading} mi recorded).")
+                  "Odometer disclosure uploaded (#{title_transfer.odometer_reading} mi recorded).")
       else
         Check.new(:odometer_disclosure, 'Odometer Disclosure Statement', true, 'failed',
-                  "Signed odometer disclosure statement is required by #{rule.agency}.")
+                  "Signed odometer disclosure statement must be uploaded for #{rule.agency}.")
       end
     end
 
@@ -216,12 +247,12 @@ module TitleTransfers
                               "#{rule.name} does not require notarization for dealer-to-buyer transfers.")
       end
 
-      if title_transfer.notarization_completed?
+      if document_uploaded?('notarized_title')
         Check.new(:notarization, 'Notarized Title Assignment', true, 'passed',
-                  "Notarized title assignment verified per #{rule.name} statute.")
+                  "Notarized title assignment uploaded per #{rule.name} statute.")
       else
         Check.new(:notarization, 'Notarized Title Assignment', true, 'failed',
-                  "#{rule.name} requires notarized signatures on the title assignment / application.")
+                  "#{rule.name} requires a notarized title assignment / application document.")
       end
     end
 
@@ -231,13 +262,13 @@ module TitleTransfers
                               'Vehicle has no active lien reported.')
       end
 
-      if title_transfer.lien_release_verified?
+      if document_uploaded?('lien_release')
         lienholder = title_transfer.lienholder_name.presence || 'recorded lienholder'
         Check.new(:lien_release, 'Lien Release / Payoff Verification', true, 'passed',
-                  "Lien release verified for #{lienholder}.")
+                  "Lien release document uploaded for #{lienholder}.")
       else
         Check.new(:lien_release, 'Lien Release / Payoff Verification', true, 'failed',
-                  "Active lien reported; #{rule.agency} requires a verified lien release before transfer.")
+                  "Active lien reported; #{rule.agency} requires a lien release document before transfer.")
       end
     end
 
@@ -247,12 +278,12 @@ module TitleTransfers
                               "#{rule.name} does not mandate a separate physical VIN inspection for standard dealer transfers.")
       end
 
-      if title_transfer.vin_inspection_completed?
+      if document_uploaded?('vin_inspection')
         Check.new(:vin_inspection, 'Physical VIN Verification / Inspection', true, 'passed',
-                  "Physical VIN verification completed for #{rule.name}.")
+                  "Physical VIN inspection certificate uploaded for #{rule.name}.")
       else
         Check.new(:vin_inspection, 'Physical VIN Verification / Inspection', true, 'failed',
-                  "#{rule.agency} requires a physical VIN verification / inspection certificate.")
+                  "#{rule.agency} requires a physical VIN verification / inspection certificate document.")
       end
     end
 
@@ -262,12 +293,12 @@ module TitleTransfers
                               "#{rule.name} does not require a state/provincial safety inspection for title transfer.")
       end
 
-      if title_transfer.safety_inspection_completed?
+      if document_uploaded?('safety_inspection')
         Check.new(:safety_inspection, 'State / Provincial Safety Inspection', true, 'passed',
-                  "Safety inspection certificate verified for #{rule.name}.")
+                  "Safety inspection certificate uploaded for #{rule.name}.")
       else
         Check.new(:safety_inspection, 'State / Provincial Safety Inspection', true, 'failed',
-                  "#{rule.agency} requires a valid safety inspection certificate.")
+                  "#{rule.agency} requires a valid safety inspection certificate document.")
       end
     end
 
@@ -277,12 +308,12 @@ module TitleTransfers
                               "#{rule.name} does not mandate proof of insurance at registration/title filing.")
       end
 
-      if title_transfer.proof_of_insurance_verified?
+      if document_uploaded?('proof_of_insurance')
         Check.new(:proof_of_insurance, 'Buyer Proof of Insurance', true, 'passed',
-                  "Buyer insurance coverage verified for #{rule.name}.")
+                  "Buyer proof of insurance uploaded for #{rule.name}.")
       else
         Check.new(:proof_of_insurance, 'Buyer Proof of Insurance', true, 'failed',
-                  "#{rule.agency} requires valid buyer proof of insurance prior to title/tag issuance.")
+                  "#{rule.agency} requires buyer proof of insurance prior to title/tag issuance.")
       end
     end
 
@@ -292,9 +323,9 @@ module TitleTransfers
                               'Domestic US transfer — Canadian federal import clearance not applicable.')
       end
 
-      if title_transfer.customs_riv_cleared?
+      if document_uploaded?('customs_riv')
         Check.new(:customs_riv, 'Canada Customs / RIV Form 1 Import Clearance', true, 'passed',
-                  "CBSA customs clearance and Transport Canada RIV Form 1 verified for #{rule.name}.")
+                  "CBSA customs clearance and Transport Canada RIV Form 1 uploaded for #{rule.name}.")
       else
         Check.new(:customs_riv, 'Canada Customs / RIV Form 1 Import Clearance', true, 'failed',
                   "Cross-border dealer sale to #{rule.name} requires CBSA clearance and Transport Canada RIV Form 1.")
@@ -334,17 +365,8 @@ module TitleTransfers
     end
 
     def evaluate_document_requirements
-      uploaded_docs = if title_transfer.persisted?
-                        persisted_docs = title_transfer.documents.without_file_data.recent.to_a
-                        unsaved_docs = title_transfer.documents.target.select(&:new_record?)
-                        persisted_docs + unsaved_docs
-                      else
-                        title_transfer.documents.to_a
-                      end
-      grouped = uploaded_docs.group_by(&:document_type)
-
       rule.required_documents(title_type: title_transfer.title_type, has_lien: title_transfer.has_lien?).map do |spec|
-        docs = grouped[spec[:document_type]] || []
+        docs = @uploaded_by_type[spec[:document_type]] || []
         DocumentRequirement.new(
           spec[:document_type],
           spec[:label],
@@ -352,19 +374,6 @@ module TitleTransfers
           docs.any?,
           docs
         )
-      end
-    end
-
-    def check_required_documents(doc_requirements)
-      missing = doc_requirements.select(&:missing?)
-      total = doc_requirements.size
-      if missing.empty?
-        Check.new(:required_documents, "Required #{rule.name} Documents", true, 'passed',
-                  "All #{total} required #{rule.name} document(s) uploaded.")
-      else
-        missing_labels = missing.map(&:label).join(', ')
-        Check.new(:required_documents, "Required #{rule.name} Documents", true, 'failed',
-                  "Missing #{missing.size} of #{total} required #{rule.name} document(s): #{missing_labels}.")
       end
     end
 

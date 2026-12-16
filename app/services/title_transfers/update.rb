@@ -28,7 +28,8 @@ module TitleTransfers
         end
 
         title_transfer.assign_attributes(params)
-        reset_vehicle_verifications if title_transfer.vehicle_id_changed?
+        vehicle_changed = title_transfer.vehicle_id_changed?
+        reset_vehicle_verifications if vehicle_changed
         built_docs = attach_uploaded_documents
 
         valid_transfer = title_transfer.valid?
@@ -45,6 +46,7 @@ module TitleTransfers
           return false
         end
 
+        title_transfer.documents.where.not(id: nil).delete_all if vehicle_changed
         title_transfer.assign_attributes(
           filing_deadline: evaluation.filing_deadline_date,
           title_fee_cents: evaluation.title_fee_cents,

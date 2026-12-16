@@ -124,67 +124,58 @@
       <% existing_docs = @existing_documents_by_type || {} %>
       <% ownership_doc_type = @title_transfer.title_type == 'existing_title' ? 'existing_title_document' : 'mso_document' %>
       <%
-        checklist_items = [
+        document_items = [
           {
-            field: :title_document_verified,
-            label: 'Ownership Document (MSO or Existing Title) Verified on File',
+            label: 'Ownership Document (MSO or Existing Title)',
             rule_flag: 'always',
             doc_type: ownership_doc_type,
             ownership: true
           },
           {
-            field: :bill_of_sale_signed,
-            label: 'Dealer Bill of Sale Signed by Dealer & Buyer',
+            label: 'Signed Dealer Bill of Sale',
             rule_flag: 'bill_of_sale_required',
             doc_type: 'bill_of_sale'
           },
           {
-            field: :odometer_disclosure_signed,
-            label: 'Odometer Disclosure Statement Signed',
+            label: 'Signed Odometer Disclosure Statement',
             rule_flag: 'odometer_disclosure_required',
             doc_type: 'odometer_disclosure'
           },
           {
-            field: :notarization_completed,
-            label: 'Notarized Title Assignment / Application Completed',
+            label: 'Notarized Title Assignment / Application',
             rule_flag: 'notarization_required',
             doc_type: 'notarized_title'
           },
           {
-            field: :lien_release_verified,
-            label: 'Lien Release / Payoff Letter Verified',
+            label: 'Lien Release / Payoff Letter',
             rule_flag: 'has_lien',
             doc_type: 'lien_release'
           },
           {
-            field: :vin_inspection_completed,
-            label: 'Physical VIN Verification / Inspection Completed',
+            label: 'Physical VIN Verification / Inspection Certificate',
             rule_flag: 'vin_inspection_required',
             doc_type: 'vin_inspection'
           },
           {
-            field: :safety_inspection_completed,
-            label: 'State / Provincial Safety Inspection Certificate Verified',
+            label: 'State / Provincial Safety Inspection Certificate',
             rule_flag: 'safety_inspection_required',
             doc_type: 'safety_inspection'
           },
           {
-            field: :proof_of_insurance_verified,
-            label: 'Buyer Proof of Insurance Verified',
+            label: 'Buyer Proof of Insurance',
             rule_flag: 'proof_of_insurance_required',
             doc_type: 'proof_of_insurance'
           },
           {
-            field: :customs_riv_cleared,
-            label: 'Canada Customs (CBSA) & Transport Canada RIV Form 1 Cleared',
+            label: 'Canada Customs (CBSA) & Transport Canada RIV Form 1',
             rule_flag: 'customs_riv_required',
             doc_type: 'customs_riv'
           }
         ]
       %>
       <fieldset class="transfer-fieldset">
-        <legend class="eyebrow">3. Dealer Compliance Checklist &amp; Document Uploads</legend>
-        <p class="muted small">Upload the required document inside each box marked <strong>Required</strong> for the selected state or province. The transfer cannot proceed until all required documents are uploaded (PDF, JPG, PNG, GIF, WEBP, DOC/DOCX, TXT; max 10 MB).</p>
+        <legend class="eyebrow">3. Required Document Uploads</legend>
+        <p class="muted small">Upload the document inside each box marked <strong>Required</strong> for the selected state or province. Uploading a document satisfies that requirement; the transfer cannot proceed until all required documents are uploaded (PDF, JPG, PNG, GIF, WEBP, DOC/DOCX, TXT; max 10 MB).</p>
         <div class="transfer-checklist-inputs">
           <% app_docs = existing_docs['title_application'] || [] %>
           <div class="checkbox checklist-upload-box" data-rule-flag="always" data-doc-type="title_application" data-has-existing="<%= app_docs.any? %>">
@@ -209,7 +200,7 @@
             </div>
           </div>
 
-          <% checklist_items.each do |item| %>
+          <% document_items.each do |item| %>
             <% item_docs = existing_docs[item[:doc_type]] || [] %>
             <div class="checkbox checklist-upload-box"
                  data-rule-flag="<%= item[:rule_flag] %>"
@@ -220,15 +211,14 @@
                    data-has-mso="<%= (existing_docs['mso_document'] || []).any? %>"
                    data-has-existing-title="<%= (existing_docs['existing_title_document'] || []).any? %>"
                  <% end %>>
-              <label>
-                <%= f.check_box item[:field] %>
-                <%= item[:label] %>
+              <div class="checklist-box-header">
+                <strong data-doc-box-label><%= item[:label] %></strong>
                 <% if item[:rule_flag] == 'always' %>
                   <span class="checklist-tag checklist-tag-req">Required</span>
                 <% else %>
                   <span class="checklist-tag" data-flag-badge></span>
                 <% end %>
-              </label>
+              </div>
               <div class="checklist-upload-row">
                 <% if item_docs.any? %>
                   <span class="checklist-uploaded-file">Uploaded: <strong><%= item_docs.first.filename %></strong></span>

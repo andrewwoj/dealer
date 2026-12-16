@@ -15,21 +15,18 @@ RSpec.feature 'Title transfers', type: :feature do
     expect(current_path).to eq(new_user_session_path)
   end
 
-  scenario 'start a title transfer from a vehicle, enforce inline Ohio document uploads, and complete transfer' do
+  scenario 'start a title transfer from a vehicle, enforce inline Ohio document uploads without tick boxes, and complete transfer' do
     login_as(admin, scope: :user)
     visit vehicle_path(vehicle)
     click_link 'Start Title Transfer'
+
+    expect(page).not_to have_selector('#title_transfer_title_document_verified')
 
     fill_in 'Buyer Full Legal Name', with: 'Taylor Brooks'
     fill_in 'Street Address', with: '250 High St'
     fill_in 'City', with: 'Columbus'
     select 'Ohio (OH)', from: 'State / Canadian Province'
     fill_in 'ZIP / Postal Code', with: '43215'
-
-    check 'Ownership Document (MSO or Existing Title) Verified on File'
-    check 'Dealer Bill of Sale Signed by Dealer & Buyer'
-    check 'Odometer Disclosure Statement Signed'
-    check 'Buyer Proof of Insurance Verified'
 
     # Attempting to proceed without uploading Ohio's required documents is blocked
     click_button 'Run Ruleset Check & Save'
@@ -59,15 +56,8 @@ RSpec.feature 'Title transfers', type: :feature do
       sample_file.unlink
     end
 
-    expect(page).to have_content('Pending Requirements')
     expect(page).to have_content('Ohio Bureau of Motor Vehicles')
     expect(page).to have_content('7 / 7 Uploaded')
-
-    click_link 'Update Compliance Checklist'
-    check 'Notarized Title Assignment / Application Completed'
-    check 'Physical VIN Verification / Inspection Completed'
-    click_button 'Run Ruleset Check & Save'
-
     expect(page).to have_content('Compliant — Ready to Complete')
     click_button 'Complete Title Transfer'
 
@@ -84,11 +74,6 @@ RSpec.feature 'Title transfers', type: :feature do
     fill_in 'City', with: 'Toronto'
     select 'Ontario (ON)', from: 'State / Canadian Province'
     fill_in 'ZIP / Postal Code', with: 'M5X 1A9'
-
-    check 'Ownership Document (MSO or Existing Title) Verified on File'
-    check 'Dealer Bill of Sale Signed by Dealer & Buyer'
-    check 'Odometer Disclosure Statement Signed'
-    check 'Buyer Proof of Insurance Verified'
 
     sample_file = Tempfile.new(['ontario_doc', '.txt'])
     sample_file.write('Sample Ontario cross-border document')
@@ -117,7 +102,7 @@ RSpec.feature 'Title transfers', type: :feature do
     expect(page).to have_content('Ontario Ministry of Transportation')
     expect(page).to have_content('Canada Customs / RIV Form 1 Import Clearance')
     expect(page).to have_content('8 / 8 Uploaded')
-    expect(page).to have_content('Pending Requirements')
+    expect(page).to have_content('Compliant — Ready to Complete')
   end
 
   scenario 'browse the 50 US states and Canada ruleset directory' do

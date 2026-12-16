@@ -74,7 +74,7 @@ $(document).on('ready turbolinks:load', function() {
         $row.addClass('checklist-upload-missing');
         $input.prop('required', true);
         var labelText = $row.find('[data-title-application-label]').text().trim() ||
-          $row.find('> label').clone().children().remove().end().text().trim();
+          $row.find('[data-doc-box-label]').text().trim();
         missing.push(labelText);
       } else {
         $row.removeClass('checklist-upload-missing');

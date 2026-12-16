@@ -149,7 +149,7 @@
             <h2>Compliance evaluation</h2>
           </div>
           <% unless @title_transfer.completed? %>
-            <%= link_to 'Edit Details & Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-default' %>
+            <%= link_to 'Edit Transfer Details', edit_title_transfer_path(@title_transfer), class: 'btn btn-default' %>
           <% end %>
         </div>
 
@@ -186,9 +186,9 @@
             <% else %>
               <p class="muted">
                 <strong><%= @evaluation.failed_count %> required <%= @rule.name %> rule(s)</strong><% unless @evaluation.documents_complete? %> (including <strong><%= @evaluation.missing_documents.size %> missing required document(s)</strong>)<% end %> must be satisfied before this title transfer can be completed.
-                Upload all required <%= @rule.name %> documents above and update the compliance checklist as needed.
+                Upload all required <%= @rule.name %> documents above before completing.
               </p>
-              <%= link_to 'Update Compliance Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-primary' %>
+              <%= link_to 'Edit Transfer Details', edit_title_transfer_path(@title_transfer), class: 'btn btn-primary' %>
             <% end %>
           </div>
         <% else %>

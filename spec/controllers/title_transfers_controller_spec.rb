@@ -161,7 +161,7 @@ RSpec.describe TitleTransfersController, type: :controller do
       expect(assigns(:title_transfer).errors[:base].join).to include('Required Ohio documents must be uploaded before proceeding')
     end
 
-    it 'creates a pending transfer when required documents are uploaded but checklist items are still missing' do
+    it 'creates a compliant transfer as soon as all required state documents are uploaded' do
       expect do
         post :create, params: {
           title_transfer: valid_params.merge(uploaded_documents: ohio_required_uploads)
@@ -170,48 +170,41 @@ RSpec.describe TitleTransfersController, type: :controller do
 
       transfer = TitleTransfer.last
       expect(transfer.documents.count).to eq(7)
-      expect(transfer.status).to eq('pending_requirements')
+      expect(transfer.status).to eq('compliant')
       expect(transfer.filing_deadline).to eq(Date.current + 30.days)
       expect(response).to redirect_to(transfer)
     end
 
-    it 'creates a compliant transfer when all state checklist items and required documents are provided' do
+    it 'creates a pending transfer when all required documents are uploaded but purchase date is overdue' do
       post :create, params: {
         title_transfer: valid_params.merge(
-          notarization_completed: true,
-          vin_inspection_completed: true,
+          purchase_date: Date.current - 45.days,
           uploaded_documents: ohio_required_uploads
         )
       }
 
       transfer = TitleTransfer.last
-      expect(transfer.status).to eq('compliant')
+      expect(transfer.status).to eq('pending_requirements')
       expect(transfer.documents.count).to eq(7)
       expect(response).to redirect_to(transfer)
     end
   end
 
   describe 'PATCH #update' do
-    it 'resets compliance verifications when switching to a different vehicle' do
+    it 'requires re-uploading documents when switching to a different vehicle' do
       other_vehicle = create(:vehicle)
       transfer = create(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'CA', status: 'compliant')
 
       patch :update, params: {
         id: transfer.id,
         title_transfer: {
-          vehicle_id: other_vehicle.id,
-          title_document_verified: true,
-          bill_of_sale_signed: true,
-          odometer_disclosure_signed: true,
-          proof_of_insurance_verified: true
+          vehicle_id: other_vehicle.id
         }
       }
 
-      transfer.reload
-      expect(transfer.vehicle_id).to eq(other_vehicle.id)
-      expect(transfer.title_document_verified).to be(false)
-      expect(transfer.bill_of_sale_signed).to be(false)
-      expect(transfer.status).to eq('pending_requirements')
+      expect(response).to render_template(:edit)
+      expect(assigns(:title_transfer).errors[:base].join).to include('Required California documents must be uploaded before proceeding')
+      expect(transfer.reload.vehicle_id).to eq(vehicle.id)
     end
 
     it 'refuses to update a transfer that was completed concurrently' do
@@ -219,16 +212,16 @@ RSpec.describe TitleTransfersController, type: :controller do
       stale_copy = TitleTransfer.find(transfer.id)
 
       TitleTransfers::Complete.new(transfer).call
-      result = TitleTransfers::Update.new(stale_copy, bill_of_sale_signed: false).call
+      result = TitleTransfers::Update.new(stale_copy, buyer_name: 'Changed').call
 
       expect(result).to be(false)
       expect(transfer.reload.status).to eq('completed')
-      expect(transfer.bill_of_sale_signed).to be(true)
+      expect(transfer.buyer_name).not_to eq('Changed')
     end
   end
 
   describe 'PATCH #complete' do
-    it 'blocks completion when required state documents are missing even if checklist items are verified' do
+    it 'blocks completion when required state documents are missing' do
       transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA')
       patch :complete, params: { id: transfer.id }
 
@@ -236,18 +229,18 @@ RSpec.describe TitleTransfersController, type: :controller do
       expect(transfer.status).to eq('pending_requirements')
       expect(transfer.completed_at).to be_nil
       expect(vehicle.reload.active).to be(true)
-      expect(flash[:alert]).to match(/Required California Documents/)
+      expect(flash[:alert]).to match(/Cannot complete title transfer/)
     end
 
-    it 'blocks completion when required rules are not satisfied' do
-      transfer = create(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'OH', notarization_completed: false)
+    it 'blocks completion when a required state rule fails (e.g. overdue filing window)' do
+      transfer = create(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'OH', purchase_date: Date.current - 45.days)
       patch :complete, params: { id: transfer.id }
 
       transfer.reload
       expect(transfer.status).to eq('pending_requirements')
       expect(transfer.completed_at).to be_nil
       expect(vehicle.reload.active).to be(true)
-      expect(flash[:alert]).to match(/Cannot complete title transfer/)
+      expect(flash[:alert]).to match(/Statutory Filing Window/)
     end
 
     it 'completes the transfer and archives the vehicle when all rules and required documents pass' do

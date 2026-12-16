@@ -3,8 +3,18 @@ require 'rails_helper'
 RSpec.describe TitleTransfers::RuleEvaluator do
   let(:vehicle) { build(:vehicle) }
 
+  def build_doc(transfer, doc_type)
+    transfer.documents.build(
+      document_type: doc_type,
+      filename: "#{doc_type}.pdf",
+      content_type: 'application/pdf',
+      byte_size: 16,
+      file_data: '%PDF-1.4 sample!'
+    )
+  end
+
   describe '#call' do
-    it 'passes California when all checklist items and required California documents are met' do
+    it 'passes California when all required California documents are uploaded and filing window is met' do
       transfer = build(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'CA')
       result = described_class.new(transfer).call
 
@@ -21,7 +31,13 @@ RSpec.describe TitleTransfers::RuleEvaluator do
 
       expect(result.passed?).to be(false)
       expect(result.documents_complete?).to be(false)
-      expect(result.failed_checks.map(&:key)).to eq([:required_documents])
+      expect(result.failed_checks.map(&:key)).to contain_exactly(
+        :title_application,
+        :title_document,
+        :bill_of_sale,
+        :odometer_disclosure,
+        :proof_of_insurance
+      )
       expect(result.missing_documents.map(&:document_type)).to contain_exactly(
         'title_application',
         'mso_document',
@@ -38,6 +54,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       result = described_class.new(transfer).call
       expect(result.passed?).to be(false)
       expect(result.missing_documents.map(&:document_type)).to eq(['existing_title_document'])
+      expect(result.failed_checks.map(&:key)).to eq([:title_document])
     end
 
     it 'dynamically varies required documents by state, province, and lien status' do
@@ -59,46 +76,31 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(on_types).not_to include('notarized_title')
     end
 
-    it 'fails Ohio when notarization and physical VIN inspection are missing' do
-      transfer = build(
-        :title_transfer,
-        :with_required_documents,
-        vehicle: vehicle,
-        jurisdiction_code: 'OH',
-        notarization_completed: false,
-        vin_inspection_completed: false
-      )
+    it 'fails Ohio when notarized title and physical VIN inspection documents are missing' do
+      transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'OH')
+      %w[title_application mso_document bill_of_sale odometer_disclosure proof_of_insurance].each do |type|
+        build_doc(transfer, type)
+      end
+
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(false)
-      failed_keys = result.failed_checks.map(&:key)
-      expect(failed_keys).to contain_exactly(:notarization, :vin_inspection)
+      expect(result.failed_checks.map(&:key)).to contain_exactly(:notarization, :vin_inspection)
     end
 
-    it 'passes Ohio once notarization, VIN inspection, and all required Ohio documents are verified' do
-      transfer = build(
-        :title_transfer,
-        :with_required_documents,
-        vehicle: vehicle,
-        jurisdiction_code: 'OH',
-        notarization_completed: true,
-        vin_inspection_completed: true
-      )
+    it 'passes Ohio once all required Ohio documents are uploaded' do
+      transfer = build(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'OH')
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(true)
     end
 
     it 'evaluates Ontario (Canada) requirements including RIV Form 1, VIN inspection, and safety inspection' do
-      transfer = build(
-        :title_transfer,
-        :with_required_documents,
-        vehicle: vehicle,
-        jurisdiction_code: 'ON',
-        vin_inspection_completed: false,
-        safety_inspection_completed: false,
-        customs_riv_cleared: false
-      )
+      transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'ON')
+      %w[title_application mso_document bill_of_sale odometer_disclosure proof_of_insurance].each do |type|
+        build_doc(transfer, type)
+      end
+
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(false)
@@ -106,16 +108,18 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(result.filing_deadline_date).to eq(transfer.purchase_date + 6.days)
     end
 
-    it 'requires lien release verification when has_lien is true' do
+    it 'requires lien release document when has_lien is true' do
       transfer = build(
         :title_transfer,
-        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'TX',
         has_lien: true,
-        lienholder_name: 'Lucid Financial',
-        lien_release_verified: false
+        lienholder_name: 'Lucid Financial'
       )
+      %w[title_application mso_document bill_of_sale odometer_disclosure proof_of_insurance].each do |type|
+        build_doc(transfer, type)
+      end
+
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(false)
@@ -123,14 +127,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     end
 
     it 'does not require proof of insurance in New Hampshire' do
-      transfer = build(
-        :title_transfer,
-        :with_required_documents,
-        vehicle: vehicle,
-        jurisdiction_code: 'NH',
-        proof_of_insurance_verified: false,
-        safety_inspection_completed: true
-      )
+      transfer = build(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'NH')
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(true)
@@ -153,7 +150,6 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     end
 
     it 'excludes weekends for business-day filing windows like Minnesota, Mississippi, and Wisconsin' do
-      # Friday Dec 4, 2026 + 7 business days = Tuesday Dec 15, 2026 (skips 2 weekends = 11 calendar days)
       transfer = build(
         :title_transfer,
         :with_required_documents,
