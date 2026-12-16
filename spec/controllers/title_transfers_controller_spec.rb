@@ -191,9 +191,10 @@ RSpec.describe TitleTransfersController, type: :controller do
   end
 
   describe 'PATCH #update' do
-    it 'requires re-uploading documents when switching to a different vehicle' do
+    it 'requires re-uploading documents when switching to a different vehicle and preserves supporting documents' do
       other_vehicle = create(:vehicle)
       transfer = create(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'CA', status: 'compliant')
+      supporting = create(:title_transfer_document, title_transfer: transfer, document_type: 'supporting_document', filename: 'buyer_id.pdf')
 
       patch :update, params: {
         id: transfer.id,
@@ -205,6 +206,22 @@ RSpec.describe TitleTransfersController, type: :controller do
       expect(response).to render_template(:edit)
       expect(assigns(:title_transfer).errors[:base].join).to include('Required California documents must be uploaded before proceeding')
       expect(transfer.reload.vehicle_id).to eq(vehicle.id)
+
+      ca_uploads = %w[title_application mso_document bill_of_sale odometer_disclosure proof_of_insurance].each_with_object({}) do |type, hash|
+        hash[type] = uploaded_sample("#{type}.pdf")
+      end
+
+      patch :update, params: {
+        id: transfer.id,
+        title_transfer: {
+          vehicle_id: other_vehicle.id,
+          uploaded_documents: ca_uploads
+        }
+      }
+
+      expect(response).to redirect_to(transfer)
+      expect(transfer.reload.vehicle_id).to eq(other_vehicle.id)
+      expect(transfer.documents.pluck(:id)).to include(supporting.id)
     end
 
     it 'refuses to update a transfer that was completed concurrently' do

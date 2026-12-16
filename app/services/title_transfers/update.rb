@@ -46,7 +46,9 @@ module TitleTransfers
           return false
         end
 
-        title_transfer.documents.where.not(id: nil).delete_all if vehicle_changed
+        if vehicle_changed
+          title_transfer.documents.where.not(id: nil).where.not(document_type: 'supporting_document').delete_all
+        end
         title_transfer.assign_attributes(
           filing_deadline: evaluation.filing_deadline_date,
           title_fee_cents: evaluation.title_fee_cents,
