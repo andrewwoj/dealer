@@ -55,6 +55,10 @@ $(document).on('ready turbolinks:load', function() {
       return '<li>' + escapeHtml(f) + '</li>';
     }).join('');
 
+    var docsHtml = (rule.required_documents || []).map(function(doc) {
+      return '<li>' + escapeHtml(doc.label) + '</li>';
+    }).join('');
+
     var tempTag = rule.temporary_tag_days > 0
       ? rule.temporary_tag_days + ' days'
       : 'None (direct registration)';
@@ -84,7 +88,7 @@ $(document).on('ready turbolinks:load', function() {
       '<p class="muted">' + escapeHtml(rule.agency) + '</p>' +
       '<dl class="vehicle-specs">' +
         '<div><dt>Country</dt><dd>' + escapeHtml(rule.country_name) + '</dd></div>' +
-        '<div><dt>Filing Window</dt><dd>' + escapeHtml(rule.filing_deadline_days) + ' calendar days</dd></div>' +
+        '<div><dt>Filing Window</dt><dd>' + escapeHtml(rule.filing_deadline_days) + ' ' + (rule.filing_deadline_unit === 'business_days' ? 'business' : 'calendar') + ' days</dd></div>' +
         '<div><dt>Filing Mode</dt><dd>' + escapeHtml(filingLabel(rule.electronic_filing)) + '</dd></div>' +
         '<div><dt>Base Title Fee</dt><dd>' + formatFee(rule.title_fee_cents, rule.currency_code) + '</dd></div>' +
         '<div><dt>Temp Tag</dt><dd>' + escapeHtml(tempTag) + '</dd></div>' +
@@ -92,6 +96,11 @@ $(document).on('ready turbolinks:load', function() {
       '<div class="rule-preview-section">' +
         '<p class="eyebrow">Key dealer requirements</p>' +
         '<ul class="rule-pill-list">' + pillsHtml + '</ul>' +
+      '</div>' +
+      '<div class="rule-preview-section">' +
+        '<p class="eyebrow">Required document uploads</p>' +
+        '<ul class="rule-forms-list">' + docsHtml + '</ul>' +
+        '<p class="muted small">Upload these required documents on the transfer workspace before completing.</p>' +
       '</div>' +
       '<div class="rule-preview-section">' +
         '<p class="eyebrow">Required forms</p>' +
@@ -113,7 +122,11 @@ $(document).on('ready turbolinks:load', function() {
     var template = $panel.data('rules-url-template');
     if (!template) { return; }
     var url = template.replace('__CODE__', encodeURIComponent(code));
-    $.getJSON(url).done(function(rule) {
+    var query = $.param({
+      title_type: $('#title_transfer_title_type').val() || 'mso',
+      has_lien: $hasLien.is(':checked') ? '1' : '0'
+    });
+    $.getJSON(url + '?' + query).done(function(rule) {
       currentRule = rule;
       renderRulePanel(rule);
       updateChecklistBadges(rule);
@@ -122,6 +135,12 @@ $(document).on('ready turbolinks:load', function() {
 
   $jurisdiction.on('change', function() {
     fetchRule($(this).val());
+  });
+
+  $('#title_transfer_title_type').on('change', function() {
+    if ($jurisdiction.val()) {
+      fetchRule($jurisdiction.val());
+    }
   });
 
   if ($jurisdiction.val()) {
@@ -134,7 +153,11 @@ $(document).on('ready turbolinks:load', function() {
     } else {
       $lienGroup.hide();
     }
-    updateChecklistBadges(currentRule);
+    if ($jurisdiction.val()) {
+      fetchRule($jurisdiction.val());
+    } else {
+      updateChecklistBadges(currentRule);
+    }
   });
 
   $vehicleSelect.on('change', function() {

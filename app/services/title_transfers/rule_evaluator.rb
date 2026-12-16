@@ -24,11 +24,32 @@ module TitleTransfers
       end
     end
 
+    DocumentRequirement = Struct.new(:document_type, :label, :description, :uploaded, :documents) do
+      def uploaded?
+        !!uploaded
+      end
+
+      def missing?
+        !uploaded?
+      end
+
+      def to_h
+        {
+          document_type: document_type,
+          label: label,
+          description: description,
+          uploaded: uploaded?,
+          uploaded_count: documents.size
+        }
+      end
+    end
+
     Result = Struct.new(
       :jurisdiction,
       :checks,
       :filing_deadline_date,
-      :title_fee_cents
+      :title_fee_cents,
+      :document_requirements
     ) do
       def required_checks
         checks.select(&:required)
@@ -43,7 +64,7 @@ module TitleTransfers
       end
 
       def passed?
-        failed_checks.empty? && required_checks.any?
+        failed_checks.empty? && required_checks.any? && documents_complete?
       end
 
       def passed_count
@@ -58,6 +79,26 @@ module TitleTransfers
         required_checks.size
       end
 
+      def uploaded_required_documents
+        Array(document_requirements).select(&:uploaded?)
+      end
+
+      def missing_documents
+        Array(document_requirements).select(&:missing?)
+      end
+
+      def uploaded_required_document_count
+        uploaded_required_documents.size
+      end
+
+      def total_required_document_count
+        Array(document_requirements).size
+      end
+
+      def documents_complete?
+        missing_documents.empty?
+      end
+
       def to_h
         {
           jurisdiction_code: jurisdiction.code,
@@ -68,9 +109,13 @@ module TitleTransfers
           passed_count: passed_count,
           failed_count: failed_count,
           total_required_count: total_required_count,
+          documents_complete: documents_complete?,
+          uploaded_required_document_count: uploaded_required_document_count,
+          total_required_document_count: total_required_document_count,
           filing_deadline_date: filing_deadline_date ? filing_deadline_date.iso8601 : nil,
           title_fee_cents: title_fee_cents,
-          checks: checks.map(&:to_h)
+          checks: checks.map(&:to_h),
+          document_requirements: Array(document_requirements).map(&:to_h)
         }
       end
     end
@@ -85,6 +130,8 @@ module TitleTransfers
     def call
       raise ArgumentError, "Unknown jurisdiction: #{title_transfer.jurisdiction_code}" unless rule
 
+      doc_requirements = evaluate_document_requirements
+
       checks = [
         check_title_document,
         check_bill_of_sale,
@@ -96,10 +143,11 @@ module TitleTransfers
         check_proof_of_insurance,
         check_customs_riv,
         check_emissions_ev_exemption,
-        check_filing_deadline
+        check_filing_deadline,
+        check_required_documents(doc_requirements)
       ]
 
-      Result.new(rule, checks, filing_deadline_date, rule.title_fee_cents)
+      Result.new(rule, checks, filing_deadline_date, rule.title_fee_cents, doc_requirements)
     end
 
     private
@@ -282,6 +330,39 @@ module TitleTransfers
         days_overdue = (reference_date - deadline).to_i
         Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed',
                   "Past #{rule.name}'s #{applicable_filing_deadline_days}-#{unit_label} dealer filing deadline (was due #{deadline.strftime('%b %d, %Y')}, #{days_overdue} days overdue).")
+      end
+    end
+
+    def evaluate_document_requirements
+      uploaded_docs = if title_transfer.persisted?
+                        title_transfer.documents.without_file_data.recent.to_a
+                      else
+                        title_transfer.documents.to_a
+                      end
+      grouped = uploaded_docs.group_by(&:document_type)
+
+      rule.required_documents(title_type: title_transfer.title_type, has_lien: title_transfer.has_lien?).map do |spec|
+        docs = grouped[spec[:document_type]] || []
+        DocumentRequirement.new(
+          spec[:document_type],
+          spec[:label],
+          spec[:description],
+          docs.any?,
+          docs
+        )
+      end
+    end
+
+    def check_required_documents(doc_requirements)
+      missing = doc_requirements.select(&:missing?)
+      total = doc_requirements.size
+      if missing.empty?
+        Check.new(:required_documents, "Required #{rule.name} Documents", true, 'passed',
+                  "All #{total} required #{rule.name} document(s) uploaded.")
+      else
+        missing_labels = missing.map(&:label).join(', ')
+        Check.new(:required_documents, "Required #{rule.name} Documents", true, 'failed',
+                  "Missing #{missing.size} of #{total} required #{rule.name} document(s): #{missing_labels}.")
       end
     end
 

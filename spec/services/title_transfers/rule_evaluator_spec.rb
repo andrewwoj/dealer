@@ -4,19 +4,56 @@ RSpec.describe TitleTransfers::RuleEvaluator do
   let(:vehicle) { build(:vehicle) }
 
   describe '#call' do
-    it 'passes California when title document, bill of sale, odometer, insurance, and filing window are met' do
-      transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA')
+    it 'passes California when all checklist items and required California documents are met' do
+      transfer = build(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'CA')
       result = described_class.new(transfer).call
 
       expect(result.passed?).to be(true)
       expect(result.failed_count).to eq(0)
+      expect(result.documents_complete?).to be(true)
       expect(result.filing_deadline_date).to eq(transfer.purchase_date + 20.days)
       expect(result.title_fee_cents).to eq(2300)
+    end
+
+    it 'blocks completion when required state documents have not been uploaded' do
+      transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA')
+      result = described_class.new(transfer).call
+
+      expect(result.passed?).to be(false)
+      expect(result.documents_complete?).to be(false)
+      expect(result.failed_checks.map(&:key)).to eq([:required_documents])
+      expect(result.missing_documents.map(&:document_type)).to contain_exactly(
+        'title_application',
+        'ownership_document',
+        'bill_of_sale',
+        'odometer_disclosure',
+        'proof_of_insurance'
+      )
+    end
+
+    it 'dynamically varies required documents by state, province, and lien status' do
+      nh_transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'NH')
+      oh_transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'OH', has_lien: true, lienholder_name: 'Lucid Financial')
+      on_transfer = build(:title_transfer, vehicle: vehicle, jurisdiction_code: 'ON')
+
+      nh_types = described_class.new(nh_transfer).call.document_requirements.map(&:document_type)
+      oh_types = described_class.new(oh_transfer).call.document_requirements.map(&:document_type)
+      on_types = described_class.new(on_transfer).call.document_requirements.map(&:document_type)
+
+      expect(nh_types).not_to include('proof_of_insurance')
+      expect(nh_types).to include('safety_inspection')
+
+      expect(oh_types).to include('notarized_title', 'vin_inspection', 'lien_release')
+      expect(oh_types).not_to include('customs_riv')
+
+      expect(on_types).to include('customs_riv', 'vin_inspection', 'safety_inspection')
+      expect(on_types).not_to include('notarized_title')
     end
 
     it 'fails Ohio when notarization and physical VIN inspection are missing' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'OH',
         notarization_completed: false,
@@ -29,9 +66,10 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(failed_keys).to contain_exactly(:notarization, :vin_inspection)
     end
 
-    it 'passes Ohio once notarization and VIN inspection are verified' do
+    it 'passes Ohio once notarization, VIN inspection, and all required Ohio documents are verified' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'OH',
         notarization_completed: true,
@@ -45,6 +83,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'evaluates Ontario (Canada) requirements including RIV Form 1, VIN inspection, and safety inspection' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'ON',
         vin_inspection_completed: false,
@@ -61,6 +100,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'requires lien release verification when has_lien is true' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'TX',
         has_lien: true,
@@ -76,6 +116,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'does not require proof of insurance in New Hampshire' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'NH',
         proof_of_insurance_verified: false,
@@ -91,6 +132,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'flags an overdue statutory filing window' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'WI',
         purchase_date: Date.current - 15.days
@@ -105,6 +147,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       # Friday Dec 4, 2026 + 7 business days = Tuesday Dec 15, 2026 (skips 2 weekends = 11 calendar days)
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'WI',
         purchase_date: Date.new(2026, 12, 4)
@@ -117,6 +160,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'applies California 30-day filing window for used vehicles with existing titles' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'CA',
         title_type: 'existing_title',
@@ -131,6 +175,7 @@ RSpec.describe TitleTransfers::RuleEvaluator do
     it 'fails the filing window check when purchase_date is in the future' do
       transfer = build(
         :title_transfer,
+        :with_required_documents,
         vehicle: vehicle,
         jurisdiction_code: 'CA',
         purchase_date: Date.current + 3.days

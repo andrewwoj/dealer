@@ -24,6 +24,11 @@ Rails.application.routes.draw do
       member do
         patch :complete
       end
+      resources :documents, controller: 'title_transfer_documents', only: [:create, :destroy] do
+        member do
+          get :download
+        end
+      end
     end
   end
 

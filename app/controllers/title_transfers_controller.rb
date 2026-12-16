@@ -16,6 +16,8 @@ class TitleTransfersController < ApplicationController
   def show
     @evaluation = @title_transfer.evaluate_rules
     @rule = @evaluation.jurisdiction
+    required_types = @evaluation.document_requirements.map(&:document_type)
+    @additional_documents = @title_transfer.documents.without_file_data.recent.where.not(document_type: required_types)
   end
 
   def new
@@ -94,7 +96,11 @@ class TitleTransfersController < ApplicationController
   def rule_details
     rule = TitleTransfers::Ruleset.find(params[:jurisdiction_code])
     if rule
-      render json: rule.to_h
+      title_type = TitleTransfer::TITLE_TYPES.include?(params[:title_type]) ? params[:title_type] : 'mso'
+      has_lien = ActiveModel::Type::Boolean.new.cast(params[:has_lien])
+      render json: rule.to_h.merge(
+        required_documents: rule.required_documents(title_type: title_type, has_lien: has_lien)
+      )
     else
       render json: { error: 'Jurisdiction not found' }, status: :not_found
     end

@@ -22,6 +22,32 @@ FactoryGirl.define do
     safety_inspection_completed false
     proof_of_insurance_verified true
     customs_riv_cleared false
+
+    trait :with_required_documents do
+      after(:build) do |transfer|
+        rule = transfer.rule
+        next unless rule
+
+        rule.required_documents(title_type: transfer.title_type, has_lien: transfer.has_lien?).each do |spec|
+          transfer.documents.build(
+            document_type: spec[:document_type],
+            filename: "#{spec[:document_type]}.pdf",
+            content_type: 'application/pdf',
+            byte_size: 16,
+            file_data: '%PDF-1.4 sample!'
+          )
+        end
+      end
+    end
+  end
+
+  factory :title_transfer_document do
+    association :title_transfer
+    document_type 'title_application'
+    filename 'application.pdf'
+    content_type 'application/pdf'
+    byte_size 16
+    file_data '%PDF-1.4 sample!'
   end
 end
 

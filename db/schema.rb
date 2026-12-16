@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20261216143000) do
+ActiveRecord::Schema.define(version: 20261216160000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -36,6 +36,19 @@ ActiveRecord::Schema.define(version: 20261216143000) do
     t.boolean "processed", default: false, null: false
     t.boolean "primary", default: false
     t.index ["vehicle_id"], name: "index_images_on_vehicle_id"
+  end
+
+  create_table "title_transfer_documents", force: :cascade do |t|
+    t.bigint "title_transfer_id", null: false
+    t.string "document_type", null: false
+    t.string "filename", null: false
+    t.string "content_type", null: false
+    t.integer "byte_size", null: false
+    t.binary "file_data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title_transfer_id", "document_type"], name: "index_title_transfer_docs_on_transfer_and_type"
+    t.index ["title_transfer_id"], name: "index_title_transfer_documents_on_title_transfer_id"
   end
 
   create_table "title_transfers", force: :cascade do |t|
@@ -119,5 +132,6 @@ ActiveRecord::Schema.define(version: 20261216143000) do
   end
 
   add_foreign_key "images", "vehicles"
+  add_foreign_key "title_transfer_documents", "title_transfers"
   add_foreign_key "title_transfers", "vehicles"
 end

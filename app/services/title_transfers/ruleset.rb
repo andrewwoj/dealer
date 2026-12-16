@@ -74,13 +74,98 @@ module TitleTransfers
         title_fee_cents / 100.0
       end
 
+      def required_documents(title_type: 'mso', has_lien: false)
+        docs = []
+        primary_form = required_forms.first
+        app_label = primary_form.present? ? "#{name} Title Application (#{primary_form})" : "#{name} Title Application"
+        docs << {
+          document_type: 'title_application',
+          label: app_label,
+          description: "Completed #{agency} title/registration application."
+        }
+
+        ownership_label = title_type == 'existing_title' ? 'Existing Certificate of Title' : 'Manufacturer Statement of Origin (MSO)'
+        docs << {
+          document_type: 'ownership_document',
+          label: ownership_label,
+          description: "Signed #{ownership_label} assigned from dealer to buyer."
+        }
+
+        if bill_of_sale_required
+          docs << {
+            document_type: 'bill_of_sale',
+            label: 'Signed Dealer Bill of Sale',
+            description: "Dealer-to-buyer bill of sale required by #{name}."
+          }
+        end
+
+        if odometer_disclosure_required
+          docs << {
+            document_type: 'odometer_disclosure',
+            label: 'Odometer Disclosure Statement',
+            description: "Signed federal/state odometer disclosure required by #{agency}."
+          }
+        end
+
+        if notarization_required
+          docs << {
+            document_type: 'notarized_title',
+            label: "Notarized Title Assignment (#{name})",
+            description: "Notarized title assignment or application required under #{name} statute."
+          }
+        end
+
+        if has_lien
+          docs << {
+            document_type: 'lien_release',
+            label: 'Lien Release / Payoff Letter',
+            description: "Recorded lienholder release required by #{agency} when a lien is present."
+          }
+        end
+
+        if vin_inspection_required
+          docs << {
+            document_type: 'vin_inspection',
+            label: "Physical VIN Inspection Certificate (#{name})",
+            description: "Completed physical VIN verification form required by #{agency}."
+          }
+        end
+
+        if safety_inspection_required
+          docs << {
+            document_type: 'safety_inspection',
+            label: "Safety Inspection Certificate (#{name})",
+            description: "Valid #{name} safety inspection certificate."
+          }
+        end
+
+        if proof_of_insurance_required
+          docs << {
+            document_type: 'proof_of_insurance',
+            label: 'Buyer Proof of Insurance',
+            description: "Active buyer auto insurance card or binder required by #{name}."
+          }
+        end
+
+        if customs_riv_required
+          docs << {
+            document_type: 'customs_riv',
+            label: 'Canada Customs (CBSA) & RIV Form 1',
+            description: "CBSA clearance and Transport Canada RIV Form 1 required for #{name} import."
+          }
+        end
+
+        docs
+      end
+
       def to_h
         ATTRS.each_with_object({}) do |attr, hash|
           hash[attr] = public_send(attr)
         end.merge(
           country_name: country_name,
           currency_code: currency_code,
-          label: label
+          label: label,
+          required_documents: required_documents
         )
       end
     end

@@ -27,81 +27,180 @@
       <p class="muted small"><%= @evaluation.passed? ? 'All required rules satisfied' : "#{@evaluation.failed_count} required rule(s) missing" %></p>
     </div>
     <div class="content-surface transfer-stat">
+      <p class="eyebrow">Required Documents</p>
+      <h3><%= @evaluation.uploaded_required_document_count %> / <%= @evaluation.total_required_document_count %></h3>
+      <p class="muted small"><%= @evaluation.documents_complete? ? "All #{@rule.name} documents uploaded" : "#{@evaluation.missing_documents.size} document(s) required" %></p>
+    </div>
+    <div class="content-surface transfer-stat">
       <p class="eyebrow">Filing Deadline</p>
       <h3><%= @evaluation.filing_deadline_date ? @evaluation.filing_deadline_date.strftime('%b %d, %Y') : '—' %></h3>
-      <p class="muted small"><%= @rule.filing_deadline_days %> calendar days from purchase (<%= @title_transfer.purchase_date.strftime('%b %d, %Y') %>)</p>
+      <p class="muted small"><%= @rule.filing_deadline_days_for(@title_transfer.title_type) %> <%= @rule.business_days_deadline? ? 'business' : 'calendar' %> days from purchase (<%= @title_transfer.purchase_date.strftime('%b %d, %Y') %>)</p>
     </div>
     <div class="content-surface transfer-stat">
       <p class="eyebrow">Base Title Fee</p>
       <h3><%= format_fee_cents(@rule.title_fee_cents, @rule.currency_code) %></h3>
       <p class="muted small"><%= electronic_filing_label(@rule.electronic_filing) %></p>
     </div>
-    <div class="content-surface transfer-stat">
-      <p class="eyebrow">Temp Tag Window</p>
-      <h3><%= @rule.temporary_tag_days > 0 ? "#{@rule.temporary_tag_days} days" : 'None' %></h3>
-      <p class="muted small"><%= @rule.temporary_tag_days > 0 ? 'Dealer temporary registration' : 'Direct registration required' %></p>
-    </div>
   </div>
 
   <div class="transfer-workspace">
-    <div class="content-surface">
-      <div class="transfer-section-header">
-        <div>
-          <p class="eyebrow"><%= @rule.name %> (<%= @rule.code %>) Governing Ruleset</p>
-          <h2>Compliance evaluation</h2>
+    <div class="transfer-main-column">
+      <div class="content-surface">
+        <div class="transfer-section-header">
+          <div>
+            <p class="eyebrow"><%= @rule.name %> (<%= @rule.code %>) Document Requirements</p>
+            <h2>Required documentation</h2>
+          </div>
+          <span class="<%= @evaluation.documents_complete? ? 'rule-badge rule-badge-passed' : 'rule-badge rule-badge-failed' %>">
+            <%= @evaluation.uploaded_required_document_count %> / <%= @evaluation.total_required_document_count %> Uploaded
+          </span>
         </div>
-        <% unless @title_transfer.completed? %>
-          <%= link_to 'Edit Details & Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-default' %>
+        <p class="muted small">
+          Required uploads are dynamically determined by <strong><%= @rule.name %> (<%= @rule.code %>)</strong> rules<% if @title_transfer.has_lien? %> and active lien status<% end %>.
+          All required documents must be uploaded before this transfer can be completed. Accepted formats: PDF, JPG, PNG, GIF, WEBP, DOC/DOCX, TXT (max 10 MB).
+        </p>
+
+        <ul class="document-requirements-list">
+          <% @evaluation.document_requirements.each do |req| %>
+            <li class="document-requirement-item document-requirement-<%= req.uploaded? ? 'uploaded' : 'missing' %>" id="doc-req-<%= req.document_type %>">
+              <div class="rule-check-header">
+                <div>
+                  <strong><%= req.label %></strong>
+                  <p class="muted small"><%= req.description %></p>
+                </div>
+                <span class="<%= req.uploaded? ? 'rule-badge rule-badge-passed' : 'rule-badge rule-badge-failed' %>">
+                  <%= req.uploaded? ? 'Uploaded' : 'Missing' %>
+                </span>
+              </div>
+
+              <% if req.documents.any? %>
+                <ul class="document-file-list">
+                  <% req.documents.each do |doc| %>
+                    <li class="document-file-row">
+                      <div class="document-file-meta">
+                        <strong><%= doc.filename %></strong>
+                        <span class="muted small">
+                          <%= number_to_human_size(doc.byte_size) %> · Uploaded <%= doc.created_at.strftime('%b %d, %Y %I:%M %p') %>
+                        </span>
+                      </div>
+                      <div class="document-file-actions">
+                        <%= link_to 'Download', download_title_transfer_document_path(@title_transfer, doc), class: 'btn btn-default btn-xs' %>
+                        <% unless @title_transfer.completed? %>
+                          <%= link_to 'Remove', title_transfer_document_path(@title_transfer, doc), method: :delete, class: 'btn btn-danger btn-xs', data: { confirm: "Remove #{doc.filename}?" } %>
+                        <% end %>
+                      </div>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+
+              <% unless @title_transfer.completed? %>
+                <%= form_tag title_transfer_documents_path(@title_transfer), method: :post, multipart: true, class: 'document-upload-form' do %>
+                  <%= hidden_field_tag 'title_transfer_document[document_type]', req.document_type %>
+                  <label class="sr-only" for="upload_<%= req.document_type %>">Upload <%= req.label %></label>
+                  <%= file_field_tag 'title_transfer_document[file]', id: "upload_#{req.document_type}", class: 'document-file-input', accept: '.pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.doc,.docx' %>
+                  <%= submit_tag (req.uploaded? ? 'Upload Another' : 'Upload Document'), class: 'btn btn-default btn-sm' %>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+
+        <% if @additional_documents.any? || !@title_transfer.completed? %>
+          <div class="document-additional-section">
+            <p class="eyebrow">Additional Supporting Documents (Optional)</p>
+            <% if @additional_documents.any? %>
+              <ul class="document-file-list">
+                <% @additional_documents.each do |doc| %>
+                  <li class="document-file-row">
+                    <div class="document-file-meta">
+                      <strong><%= doc.filename %></strong>
+                      <span class="muted small">
+                        <%= doc.document_type.humanize %> · <%= number_to_human_size(doc.byte_size) %>
+                      </span>
+                    </div>
+                    <div class="document-file-actions">
+                      <%= link_to 'Download', download_title_transfer_document_path(@title_transfer, doc), class: 'btn btn-default btn-xs' %>
+                      <% unless @title_transfer.completed? %>
+                        <%= link_to 'Remove', title_transfer_document_path(@title_transfer, doc), method: :delete, class: 'btn btn-danger btn-xs', data: { confirm: "Remove #{doc.filename}?" } %>
+                      <% end %>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+
+            <% unless @title_transfer.completed? %>
+              <%= form_tag title_transfer_documents_path(@title_transfer), method: :post, multipart: true, class: 'document-upload-form' do %>
+                <%= hidden_field_tag 'title_transfer_document[document_type]', 'supporting_document' %>
+                <label class="sr-only" for="upload_supporting_document">Upload Additional Supporting Document</label>
+                <%= file_field_tag 'title_transfer_document[file]', id: 'upload_supporting_document', class: 'document-file-input', accept: '.pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.doc,.docx' %>
+                <%= submit_tag 'Upload Supporting File', class: 'btn btn-default btn-sm' %>
+              <% end %>
+            <% end %>
+          </div>
         <% end %>
       </div>
 
-      <ul class="rule-check-list">
-        <% @evaluation.checks.each do |check| %>
-          <li class="rule-check-item rule-check-item-<%= check.status %>">
-            <div class="rule-check-header">
-              <strong><%= check.label %></strong>
-              <span class="<%= rule_check_badge_class(check.status) %>"><%= rule_check_badge_label(check.status) %></span>
-            </div>
-            <p class="muted small"><%= check.message %></p>
-          </li>
-        <% end %>
-      </ul>
-
-      <% unless @title_transfer.completed? %>
-        <div class="transfer-completion-box">
-          <h3>Complete title transfer</h3>
-          <% if @evaluation.passed? %>
-            <p class="muted">
-              All governing requirements for <strong><%= @rule.name %></strong> have passed.
-              Completing this transfer records the compliance snapshot (no external emails or notifications are sent in this demo).
-            </p>
-            <%= form_tag complete_title_transfer_path(@title_transfer), method: :patch, class: 'transfer-complete-form' do %>
-              <div class="checkbox">
-                <label>
-                  <%= hidden_field_tag :archive_vehicle, '0' %>
-                  <%= check_box_tag :archive_vehicle, '1', @title_transfer.vehicle.active? %>
-                  Archive vehicle from active inventory upon completion
-                </label>
-              </div>
-              <%= submit_tag 'Complete Title Transfer', class: 'btn btn-primary' %>
-            <% end %>
-          <% else %>
-            <p class="muted">
-              <strong><%= @evaluation.failed_count %> required <%= @rule.name %> rule(s)</strong> must be verified before this title transfer can be completed.
-              Update the checklist to satisfy the missing items above.
-            </p>
-            <%= link_to 'Update Compliance Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-primary' %>
+      <div class="content-surface">
+        <div class="transfer-section-header">
+          <div>
+            <p class="eyebrow"><%= @rule.name %> (<%= @rule.code %>) Governing Ruleset</p>
+            <h2>Compliance evaluation</h2>
+          </div>
+          <% unless @title_transfer.completed? %>
+            <%= link_to 'Edit Details & Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-default' %>
           <% end %>
         </div>
-      <% else %>
-        <div class="transfer-completion-box transfer-completed-banner">
-          <h3>Transfer completed</h3>
-          <p class="muted">
-            Completed on <strong><%= @title_transfer.completed_at.strftime('%B %d, %Y at %I:%M %p %Z') %></strong>.
-            All <%= @rule.name %> (<%= @rule.code %>) dealer-to-buyer rules passed.
-          </p>
-        </div>
-      <% end %>
+
+        <ul class="rule-check-list">
+          <% @evaluation.checks.each do |check| %>
+            <li class="rule-check-item rule-check-item-<%= check.status %>">
+              <div class="rule-check-header">
+                <strong><%= check.label %></strong>
+                <span class="<%= rule_check_badge_class(check.status) %>"><%= rule_check_badge_label(check.status) %></span>
+              </div>
+              <p class="muted small"><%= check.message %></p>
+            </li>
+          <% end %>
+        </ul>
+
+        <% unless @title_transfer.completed? %>
+          <div class="transfer-completion-box">
+            <h3>Complete title transfer</h3>
+            <% if @evaluation.passed? %>
+              <p class="muted">
+                All governing requirements and required documents for <strong><%= @rule.name %></strong> have passed.
+                Completing this transfer records the compliance snapshot (no external emails or notifications are sent in this demo).
+              </p>
+              <%= form_tag complete_title_transfer_path(@title_transfer), method: :patch, class: 'transfer-complete-form' do %>
+                <div class="checkbox">
+                  <label>
+                    <%= hidden_field_tag :archive_vehicle, '0' %>
+                    <%= check_box_tag :archive_vehicle, '1', @title_transfer.vehicle.active? %>
+                    Archive vehicle from active inventory upon completion
+                  </label>
+                </div>
+                <%= submit_tag 'Complete Title Transfer', class: 'btn btn-primary' %>
+              <% end %>
+            <% else %>
+              <p class="muted">
+                <strong><%= @evaluation.failed_count %> required <%= @rule.name %> rule(s)</strong><% unless @evaluation.documents_complete? %> (including <strong><%= @evaluation.missing_documents.size %> missing required document(s)</strong>)<% end %> must be satisfied before this title transfer can be completed.
+                Upload all required <%= @rule.name %> documents above and update the compliance checklist as needed.
+              </p>
+              <%= link_to 'Update Compliance Checklist', edit_title_transfer_path(@title_transfer), class: 'btn btn-primary' %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="transfer-completion-box transfer-completed-banner">
+            <h3>Transfer completed</h3>
+            <p class="muted">
+              Completed on <strong><%= @title_transfer.completed_at.strftime('%B %d, %Y at %I:%M %p %Z') %></strong>.
+              All <%= @rule.name %> (<%= @rule.code %>) dealer-to-buyer rules and required documents passed.
+            </p>
+          </div>
+        <% end %>
+      </div>
     </div>
 
     <div class="transfer-side-column">

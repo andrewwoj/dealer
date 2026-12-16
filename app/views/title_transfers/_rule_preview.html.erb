@@ -50,6 +50,16 @@
       </ul>
     </div>
 
+    <div class="rule-preview-section" data-rule-documents>
+      <p class="eyebrow">Required document uploads</p>
+      <ul class="rule-forms-list">
+        <% rule.required_documents.each do |doc| %>
+          <li><%= doc[:label] %></li>
+        <% end %>
+      </ul>
+      <p class="muted small">Upload these required documents on the transfer workspace before completing.</p>
+    </div>
+
     <div class="rule-preview-section" data-rule-forms>
       <p class="eyebrow">Required forms</p>
       <ul class="rule-forms-list">

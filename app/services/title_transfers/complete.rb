@@ -20,9 +20,10 @@ module TitleTransfers
             title_fee_cents: evaluation.title_fee_cents,
             compliance_summary: evaluation.to_h.to_json
           )
+          failed_labels = evaluation.failed_checks.map(&:label).join(', ')
           title_transfer.errors.add(
             :base,
-            "Cannot complete title transfer: #{evaluation.failed_count} required #{evaluation.jurisdiction.name} rule(s) not yet satisfied."
+            "Cannot complete title transfer: #{evaluation.failed_count} required #{evaluation.jurisdiction.name} rule(s) not yet satisfied (#{failed_labels})."
           )
           return false
         end

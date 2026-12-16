@@ -15,7 +15,7 @@ RSpec.feature 'Title transfers', type: :feature do
     expect(current_path).to eq(new_user_session_path)
   end
 
-  scenario 'start a title transfer from a vehicle, resolve Ohio-specific rules, and complete transfer' do
+  scenario 'start a title transfer from a vehicle, resolve Ohio-specific rules and required document uploads, and complete transfer' do
     login_as(admin, scope: :user)
     visit vehicle_path(vehicle)
     click_link 'Start Title Transfer'
@@ -35,13 +35,45 @@ RSpec.feature 'Title transfers', type: :feature do
 
     expect(page).to have_content('Pending Requirements')
     expect(page).to have_content('Ohio Bureau of Motor Vehicles')
-    expect(page).to have_content('2 required Ohio rule(s)')
+    expect(page).to have_content('0 / 7 Uploaded')
+    expect(page).to have_content('Notarized Title Assignment (Ohio)')
+    expect(page).to have_content('Physical VIN Inspection Certificate (Ohio)')
 
     click_link 'Update Compliance Checklist'
     check 'Notarized Title Assignment / Application Completed'
     check 'Physical VIN Verification / Inspection Completed'
     click_button 'Run Ruleset Check & Save'
 
+    # Still blocked from completion until all 7 required Ohio documents are uploaded
+    expect(page).to have_content('Pending Requirements')
+    expect(page).to have_content('7 missing required document(s)')
+    expect(page).not_to have_button('Complete Title Transfer')
+
+    sample_file = Tempfile.new(['ohio_doc', '.txt'])
+    sample_file.write('Sample dealer compliance document')
+    sample_file.rewind
+
+    begin
+      %w[
+        title_application
+        ownership_document
+        bill_of_sale
+        odometer_disclosure
+        notarized_title
+        vin_inspection
+        proof_of_insurance
+      ].each do |doc_type|
+        within("#doc-req-#{doc_type}") do
+          attach_file("upload_#{doc_type}", sample_file.path)
+          click_button 'Upload Document'
+        end
+      end
+    ensure
+      sample_file.close
+      sample_file.unlink
+    end
+
+    expect(page).to have_content('7 / 7 Uploaded')
     expect(page).to have_content('Compliant — Ready to Complete')
     click_button 'Complete Title Transfer'
 

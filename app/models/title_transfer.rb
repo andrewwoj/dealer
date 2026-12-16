@@ -3,6 +3,7 @@ class TitleTransfer < ApplicationRecord
   STATUSES = %w[pending_requirements compliant completed].freeze
 
   belongs_to :vehicle
+  has_many :documents, class_name: 'TitleTransferDocument', dependent: :destroy
 
   monetize :sale_price_cents, numericality: { greater_than: 0 }
   monetize :title_fee_cents, numericality: { greater_than_or_equal_to: 0 }
