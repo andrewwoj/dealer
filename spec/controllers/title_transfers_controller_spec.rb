@@ -116,6 +116,30 @@ RSpec.describe TitleTransfersController, type: :controller do
     end
   end
 
+  describe 'PATCH #update' do
+    it 'resets compliance verifications when switching to a different vehicle' do
+      other_vehicle = create(:vehicle)
+      transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA', status: 'compliant')
+
+      patch :update, params: {
+        id: transfer.id,
+        title_transfer: {
+          vehicle_id: other_vehicle.id,
+          title_document_verified: true,
+          bill_of_sale_signed: true,
+          odometer_disclosure_signed: true,
+          proof_of_insurance_verified: true
+        }
+      }
+
+      transfer.reload
+      expect(transfer.vehicle_id).to eq(other_vehicle.id)
+      expect(transfer.title_document_verified).to be(false)
+      expect(transfer.bill_of_sale_signed).to be(false)
+      expect(transfer.status).to eq('pending_requirements')
+    end
+  end
+
   describe 'PATCH #complete' do
     it 'blocks completion when required rules are not satisfied' do
       transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'OH', notarization_completed: false)
