@@ -1,1 +1,11 @@
-<%= render 'vehicles/images' %>
+<% content_for :title, 'Vehicle Images' %>
+
+<section class="site-shell site-section site-narrow">
+  <%= link_to '← Back to Vehicle', vehicle_path(@vehicle), class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Inventory management</p>
+    <h1>Vehicle Images</h1>
+    <p class="muted"><%= vehicle_title(@vehicle) %></p>
+  </header>
+  <div class="content-surface"><%= render 'vehicles/images' %></div>
+</section>

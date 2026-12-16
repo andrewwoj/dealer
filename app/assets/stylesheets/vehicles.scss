@@ -1,33 +1,79 @@
-// Place all the styles related to the vehicles controller here.
-// They will automatically be included in application.css.
-// You can use Sass (SCSS) here: http://sass-lang.com/
-
-.vehicle-listing {
-  @include box-shadow(white 3px 3px 10px);
-
-  .title-row {
-    @extend .row;
-    margin-top: -10px;
-  }
-
-  .vehicle-label {
-    color: grey;
-  }
-
-  .carousel {
-    margin-top: 20px;
-  }
-  .item .thumb {
-    width: 25%;
-    cursor: pointer;
-    float: left;
-  }
-  .item .thumb img {
-    width: 100%;
-    margin: 2px;
-  }
-  .item img {
-    width: 100%;
-  }
+.inventory-hero {
+  color: white;
+  background: #15171d image-url("lucid-gravity-hero.webp") center center / cover no-repeat;
+  background-image: linear-gradient(90deg, rgba(12, 13, 17, .82), rgba(12, 13, 17, .24) 43%, transparent 65%), image-url("lucid-gravity-hero.webp");
 }
+.inventory-hero-inner { min-height: 460px; padding-top: 110px; padding-bottom: 72px; }
+.inventory-hero h1 { font-size: 68px; margin-bottom: 16px; }
+.inventory-hero p { color: #f0eae1; }
+.inventory-hero .hero-button { margin-top: 14px; background: #f8f5ef; color: $ink; }
+.hero-button span { margin-left: 10px; }
+.inventory-hero .hero-button:hover, .inventory-hero .hero-button:focus { background: #e5d6c2; }
+.inventory-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px; }
+.inventory-heading h2 { margin-bottom: 0; }
+.inventory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.vehicle-card { background: #fffcf7; border: 1px solid $line; }
+.vehicle-card-link { display: flex; flex-direction: column; height: 100%; color: $ink; }
+.vehicle-card-link:hover, .vehicle-card-link:focus { color: $ink; text-decoration: none; }
+.vehicle-card-link:hover .vehicle-card-action, .vehicle-card-link:focus .vehicle-card-action { text-decoration: underline; }
+.vehicle-card-photo { height: 154px; background: #e9e3d9; }
+.vehicle-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.vehicle-photo-placeholder {
+  min-height: 154px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #575148;
+  background: linear-gradient(120deg, #efeae1, #e6dfd3);
+  font-size: 11px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.vehicle-card-content { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+.vehicle-card-vin { letter-spacing: .12em; overflow-wrap: anywhere; }
+.vehicle-card-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+.vehicle-card-summary strong { font-size: 19px; font-weight: 600; }
+.vehicle-card-summary span, .vehicle-card-comments { color: $muted; }
+.vehicle-card-content p { overflow-wrap: anywhere; }
+.vehicle-card-action { margin-top: auto; padding-top: 13px; border-top: 1px solid $line; font-weight: 600; }
+.vehicle-card-action span { float: right; }
 
+.vehicle-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); align-items: start; gap: 28px; }
+.vehicle-detail-photo .vehicle-photo-placeholder { min-height: 340px; border: 1px solid $line; }
+.vehicle-detail .carousel img { width: 100%; }
+.vehicle-thumbnails { margin-top: 12px; }
+.vehicle-thumbnails .item .thumb { width: 25%; padding: 0 4px; cursor: pointer; float: left; }
+.vehicle-breadcrumb { display: inline-block; margin-bottom: 20px; }
+.vehicle-specs { margin: 0; }
+.vehicle-specs > div { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; border-top: 1px solid $line; padding: 8px 0; }
+.vehicle-specs dt, .vehicle-label { color: $muted; font-weight: 600; }
+.vehicle-specs dd { overflow-wrap: anywhere; }
+.vehicle-admin-notes { margin: 24px 0 0; }
+.vehicle-tabs { border-color: $line; }
+.vehicle-tabs > li.active > a, .vehicle-tabs > li.active > a:hover, .vehicle-tabs > li.active > a:focus {
+  background: #fffcf7;
+  border-color: $line $line transparent;
+}
+.vehicle-tabs + .tab-content { border-top: 0; }
+.vehicle-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.vehicle-form .form-group { margin-bottom: 0; }
+.vehicle-form .form-group > label, .vehicle-form .form-group > div { width: 100%; float: none; padding: 0; }
+.vehicle-form #error_explanation, .vehicle-form .form-actions, .vehicle-form-wide { grid-column: 1 / -1; }
+.vehicle-form .form-actions { border-top: 1px solid $line; padding-top: 18px; }
+.vehicle-image-row input[type="file"] { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inventory-hero h1 { font-size: 58px; }
+}
+@media (max-width: 670px) {
+  .inventory-hero { background-position: 62% top; background-size: auto 275px; }
+  .inventory-hero-inner { min-height: 0; padding: 240px 0 32px; }
+  .inventory-hero h1 { font-size: 42px; }
+  .inventory-grid, .vehicle-detail { grid-template-columns: minmax(0, 1fr); }
+  .vehicle-form { grid-template-columns: minmax(0, 1fr); }
+  .vehicle-detail-photo .vehicle-photo-placeholder { min-height: 220px; }
+}

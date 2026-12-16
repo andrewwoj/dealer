@@ -1,105 +1,78 @@
-<div class="row text-center">
-  <h1><%= vehicle_title @vehicle %></h1>
-</div>
+<% content_for :title, vehicle_title(@vehicle) %>
 
-<!-- Technique from http://codepen.io/gumetis/pen/pbLyD -->
-<div class="panel panel-default vehicle-listing">
-  <div class="panel-body">
-    <div class="row">
-      <div class="col-md-6">
-        <% unless @vehicle.images.present? %>
-          <div class="text-center">
-            <i class="fa fa-car fa-5x"></i>
-            <p>Image Not Available</p>
+<section class="site-shell site-section">
+  <%= link_to '← Back to Vehicles List', vehicles_path, class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Vehicle details</p>
+    <h1><%= vehicle_title(@vehicle) %></h1>
+  </header>
+
+  <div class="vehicle-detail">
+    <div class="vehicle-detail-photo">
+      <% if @vehicle.images.present? %>
+        <% images = vehicle_images_in_display_order(@vehicle) %>
+        <div id="carousel<%= @vehicle.id %>" class="carousel slide" data-ride="carousel" data-interval="5000">
+          <div class="carousel-inner">
+            <% images.each_with_index do |image, index| %>
+              <div class="item <%= 'active' if index.zero? %>">
+                <%= image_tag image.image.url, alt: "#{vehicle_title(@vehicle)} — photo #{index + 1}", class: 'img-responsive' %>
+              </div>
+            <% end %>
           </div>
-        <% else %>
-          <div id="carousel<%= @vehicle.id %>" class="carousel slide" data-ride="carousel" data-interval="5000">
-            <div class="carousel-inner">
-              <% vehicle_images_in_display_order(@vehicle).each_with_index do |image, index| %>
-                <div class="item <%= 'active' if index == 0 %> ">
-                  <%= image_tag(image.image.url, class: 'img-responsive') %>
-                </div>
-              <% end %>
-            </div>
-          </div>
-          <div class="clearfix">
-            <div id="thumbcarousel<%= @vehicle.id %>" class="carousel slide" data-interval="false">
-              <div class="carousel-inner">
-                <% iter = 0 %>
-                <% vehicle_images_in_display_order(@vehicle).each_slice(4) do |image_array| %>
-                  <div class="item <%= 'active' if iter == 0 %>">
-                    <% image_array.each_with_index do |image, index| %>
-                      <div data-target="#carousel<%= @vehicle.id %>" data-slide-to="<%= (iter * 4) + index %>" class="thumb">
-                        <%= image_tag(image.image.url(:thumb), class: 'img-responsive') %>
-                      </div>
-                    <% end %>
-                  </div>
-                  <% iter += 1 %>
+        </div>
+        <div id="thumbcarousel<%= @vehicle.id %>" class="carousel slide vehicle-thumbnails" data-interval="false">
+          <div class="carousel-inner">
+            <% images.each_slice(4).with_index do |group, group_index| %>
+              <div class="item <%= 'active' if group_index.zero? %>">
+                <% group.each_with_index do |image, index| %>
+                  <% position = group_index * 4 + index %>
+                  <button type="button" data-target="#carousel<%= @vehicle.id %>" data-slide-to="<%= position %>" class="thumb btn-link" aria-label="Show photo <%= position + 1 %>">
+                    <%= image_tag image.image.url(:thumb), alt: '', class: 'img-responsive' %>
+                  </button>
                 <% end %>
               </div>
-              <a class="left carousel-control" href="#thumbcarousel<%= @vehicle.id %>" role="button" data-slide="prev">
-                <span class="glyphicon glyphicon-chevron-left"></span>
-              </a>
-              <a class="right carousel-control" href="#thumbcarousel<%= @vehicle.id %>" role="button" data-slide="next">
-                <span class="glyphicon glyphicon-chevron-right"></span>
-              </a>
-            </div>
+            <% end %>
           </div>
-        <% end %>
-      </div>
-      <div class="col-md-6">
-        <div class="row text-center">
-          <h3><%= humanized_money_with_symbol @vehicle.asking_price %></h3>
+          <% if images.size > 4 %>
+            <a class="left carousel-control" href="#thumbcarousel<%= @vehicle.id %>" role="button" data-slide="prev" aria-label="Previous thumbnails">
+              <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+            </a>
+            <a class="right carousel-control" href="#thumbcarousel<%= @vehicle.id %>" role="button" data-slide="next" aria-label="Next thumbnails">
+              <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+            </a>
+          <% end %>
         </div>
+      <% else %>
+        <%= render 'vehicles/photo_placeholder' %>
+      <% end %>
+    </div>
+
+    <div class="content-surface">
+      <p class="eyebrow">Asking price</p>
+      <h2><%= @vehicle.asking_price ? humanized_money_with_symbol(@vehicle.asking_price) : 'Price not listed' %></h2>
+      <dl class="vehicle-specs">
         <% %w(vin mileage exterior_color interior_color transmission body_style drivetrain engine options comments).each do |attr| %>
-          <div class="row">
-            <div class="col-md-3 vehicle-label">
-              <%= attr.humanize.titleize %>
-            </div>
-            <div class="col-md-9">
-              <%= @vehicle.send(attr) %>
-            </div>
+          <div>
+            <dt class="<%= 'text-uppercase' if attr == 'vin' %>"><%= attr.humanize.titleize %></dt>
+            <% value = @vehicle.public_send(attr) %>
+            <dd><%= value.present? ? (attr == 'mileage' ? "#{number_with_delimiter(value)} mi" : value) : '—' %></dd>
           </div>
         <% end %>
-      </div>
+      </dl>
     </div>
   </div>
-</div>
 
-<div class="row">
-  <%= link_to vehicles_path, class: "btn btn-default" do %>
-    <span class="glyphicon glyphicon-arrow-left" aria-hidden="true"></span> Back to Vehicles List
-  <% end %>
   <% if current_user&.admin? %>
-    <%= link_to edit_vehicle_path(@vehicle), class: "btn btn-primary" do %>
-      <i class="fa fa-pencil"></i> Edit Vehicle
-    <% end %>
-    <%= link_to archive_vehicle_path(@vehicle), method: :patch, class: "btn btn-warning" do %>
-      <i class="fa fa-times"></i> Archive Vehicle
-    <% end %>
-    <%= link_to vehicle_path(@vehicle), method: :delete, class: "btn btn-danger" do %>
-      <i class="fa fa-trash-o"></i> Delete Vehicle
-    <% end %>
-  <% end %>
-</div>
-
-<% if current_user&.admin? %>
-  <div class="row">
-    &nbsp;
-  </div>
-  <div class="row">
-    <dl class="dl-horizontal">
+    <div class="form-actions">
+      <%= link_to 'Edit Vehicle', edit_vehicle_path(@vehicle), class: 'btn btn-primary' %>
+      <%= link_to 'Archive Vehicle', archive_vehicle_path(@vehicle), method: :patch, class: 'btn btn-default' %>
+      <%= link_to 'Delete Vehicle', vehicle_path(@vehicle), method: :delete, class: 'btn btn-danger' %>
+    </div>
+    <dl class="vehicle-admin-notes">
       <dt>Archive</dt>
-      <dd>
-        This prevents customers from viewing this vehicle on the website but does not remove the record of the vehicle
-        from the database. This action is typically taken when a vehicle is sold.
-      </dd>
+      <dd>Hide the vehicle from customers and keep its inventory record.</dd>
       <dt>Delete</dt>
-      <dd>
-        This prevents customers from viewing this vehicle on the website and completely removes the reocrd of the
-        vehicle from the database. This action is typically taken for "test" vehicles or vehicles that do not go through the
-        normal sales process (and thus should not be recorded).
-      </dd>
+      <dd>Remove the inventory record permanently.</dd>
     </dl>
-  </div>
-<% end %>
+  <% end %>
+</section>

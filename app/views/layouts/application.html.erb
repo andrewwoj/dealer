@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="JJCXN45P-paU_9motX7aaXI7AM7Jf4lfHYbHZAAAsvo" />
-  <title><%= content_for?(:title) ? yield(:title) : "Dealer" %></title>
-  <meta name="description" content="<%= content_for?(:description) ? yield(:description) : "Dealer" %>">
+  <title><%= content_for?(:title) ? "#{yield(:title)} | Lucid Motors" : "Lucid Motors | Dealer Operations" %></title>
+  <meta name="description" content="<%= content_for?(:description) ? yield(:description) : "Lucid Motors dealer operations and vehicle inventory." %>">
+  <%= favicon_link_tag 'lucid-favicon.svg', type: 'image/svg+xml' %>
   <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track' => true %>
   <%= javascript_include_tag 'application', 'data-turbolinks-track' => true %>
   <%= csrf_meta_tags %>
 </head>
 <body>
-<div class="container">
+  <a href="#main-content" class="sr-only sr-only-focusable site-skip">Skip to main content</a>
   <%= render 'layouts/navigation' %>
-  <%= render 'layouts/messages' %>
-  <%= yield %>
-</div>
+  <main id="main-content" class="site-main">
+    <%= render 'layouts/messages' %>
+    <%= yield %>
+  </main>
+  <%= render 'layouts/footer' %>
 </body>
 </html>

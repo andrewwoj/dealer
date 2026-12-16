@@ -1,23 +1,23 @@
-<h1>Editing Vehicle</h1>
+<% content_for :title, 'Editing Vehicle' %>
 
-<div role="tabpanel">
-
-  <!-- Nav tabs -->
-  <ul class="nav nav-tabs margin-bottom-20" role="tablist">
+<section class="site-shell site-section site-narrow">
+  <%= link_to '← Back to Vehicles List', vehicles_path, class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Inventory management</p>
+    <h1>Editing Vehicle</h1>
+    <p class="muted"><%= vehicle_title(@vehicle) %></p>
+  </header>
+  <ul class="nav nav-tabs vehicle-tabs" role="tablist">
     <li role="presentation" class="active">
-      <a href="#details" aria-controls="home" role="tab" data-toggle="tab">Details</a></li>
-    <li role="presentation"><a href="#images" aria-controls="profile" role="tab" data-toggle="tab">Images</a></li>
+      <a id="details-tab" href="#details" aria-controls="details" aria-expanded="true" role="tab" data-toggle="tab">Details</a></li>
+    <li role="presentation"><a id="images-tab" href="#images" aria-controls="images" aria-expanded="false" role="tab" data-toggle="tab">Images</a></li>
   </ul>
-
-  <!-- Tab panes -->
-  <div class="tab-content">
-    <div role="tabpanel" class="tab-pane active" id="details">
+  <div class="tab-content content-surface">
+    <div role="tabpanel" class="tab-pane active" id="details" aria-labelledby="details-tab">
       <%= render 'form' %>
     </div>
-    <div role="tabpanel" class="tab-pane" id="images">
+    <div role="tabpanel" class="tab-pane" id="images" aria-labelledby="images-tab">
       <%= render 'vehicles/images' %>
     </div>
   </div>
-
-</div>
-
+</section>

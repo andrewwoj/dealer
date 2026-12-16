@@ -1,3 +1,10 @@
-<h1>New Vehicle</h1>
+<% content_for :title, 'New Vehicle' %>
 
-<%= render 'form' %>
+<section class="site-shell site-section site-narrow">
+  <%= link_to '← Back to Vehicles List', vehicles_path, class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Inventory management</p>
+    <h1>New Vehicle</h1>
+  </header>
+  <div class="content-surface"><%= render 'form' %></div>
+</section>
