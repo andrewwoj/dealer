@@ -268,6 +268,11 @@ module TitleTransfers
       return Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed', 'Purchase date is required to calculate filing deadline.') unless deadline
 
       reference_date = title_transfer.completed_at ? title_transfer.completed_at.to_date : Date.current
+      if title_transfer.purchase_date > reference_date
+        return Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed',
+                         "Purchase date (#{title_transfer.purchase_date.strftime('%b %d, %Y')}) is in the future; transfer cannot be completed before the sale date.")
+      end
+
       unit_label = rule.business_days_deadline? ? 'business-day' : 'day'
       if reference_date <= deadline
         days_remaining = (deadline - reference_date).to_i

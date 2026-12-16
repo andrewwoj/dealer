@@ -127,5 +127,18 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(result.passed?).to be(true)
       expect(result.filing_deadline_date).to eq(transfer.purchase_date + 30.days)
     end
+
+    it 'fails the filing window check when purchase_date is in the future' do
+      transfer = build(
+        :title_transfer,
+        vehicle: vehicle,
+        jurisdiction_code: 'CA',
+        purchase_date: Date.current + 3.days
+      )
+      result = described_class.new(transfer).call
+
+      expect(result.passed?).to be(false)
+      expect(result.failed_checks.map(&:key)).to eq([:filing_deadline])
+    end
   end
 end
