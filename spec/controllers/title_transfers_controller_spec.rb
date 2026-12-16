@@ -111,15 +111,16 @@ RSpec.describe TitleTransfersController, type: :controller do
     end
   end
 
+  def sample_upload(name = 'doc.pdf')
+    Rack::Test::UploadedFile.new(
+      StringIO.new('%PDF-1.4 sample content'),
+      'application/pdf',
+      true,
+      original_filename: name
+    )
+  end
+
   describe 'POST #create' do
-    def sample_upload(name = 'doc.pdf')
-      Rack::Test::UploadedFile.new(
-        StringIO.new('%PDF-1.4 sample content'),
-        'application/pdf',
-        true,
-        original_filename: name
-      )
-    end
 
     let(:ohio_required_uploads) do
       {
@@ -208,7 +209,7 @@ RSpec.describe TitleTransfersController, type: :controller do
       expect(transfer.reload.vehicle_id).to eq(vehicle.id)
 
       ca_uploads = %w[title_application mso_document bill_of_sale odometer_disclosure proof_of_insurance].each_with_object({}) do |type, hash|
-        hash[type] = uploaded_sample("#{type}.pdf")
+        hash[type] = sample_upload("#{type}.pdf")
       end
 
       patch :update, params: {
