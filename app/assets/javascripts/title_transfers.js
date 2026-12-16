@@ -25,8 +25,82 @@ $(document).on('ready turbolinks:load', function() {
     return 'Paper / County Clerk Filing';
   }
 
+  var $form = $('#title-transfer-form');
+  var $submitBtn = $('#title-transfer-submit');
+  var $missingWarning = $('#missing-documents-warning');
+  var $titleTypeSelect = $('#title_transfer_title_type');
+
+  function syncOwnershipBox() {
+    var $box = $('[data-ownership-box="true"]');
+    if (!$box.length) { return; }
+    var isExisting = $titleTypeSelect.val() === 'existing_title';
+    var docType = isExisting ? 'existing_title_document' : 'mso_document';
+    var hasExisting = isExisting ? ($box.attr('data-has-existing-title') === 'true') : ($box.attr('data-has-mso') === 'true');
+    var $input = $box.find('[data-doc-upload-input]');
+    var $label = $box.find('.checklist-upload-label');
+
+    $box.attr('data-doc-type', docType);
+    $box.attr('data-has-existing', hasExisting ? 'true' : 'false');
+    $input.attr('name', 'title_transfer[uploaded_documents][' + docType + ']');
+    $input.attr('id', 'doc_upload_' + docType);
+    $label.attr('for', 'doc_upload_' + docType);
+  }
+
+  function isRowRequired($row, rule) {
+    var flag = $row.data('rule-flag');
+    if (flag === 'always') { return true; }
+    if (flag === 'has_lien') { return $hasLien.is(':checked'); }
+    return !!(rule && rule[flag]);
+  }
+
+  function validateRequiredUploads(rule) {
+    syncOwnershipBox();
+    var missing = [];
+    var hasJurisdiction = !!$jurisdiction.val();
+
+    $('.checklist-upload-box').each(function() {
+      var $row = $(this);
+      var required = isRowRequired($row, rule);
+      var $input = $row.find('[data-doc-upload-input]');
+      var hasExisting = $row.attr('data-has-existing') === 'true';
+      var hasSelectedFile = $input.length && $input[0].files && $input[0].files.length > 0;
+      var satisfied = hasExisting || hasSelectedFile;
+
+      if (hasJurisdiction && required && !satisfied) {
+        $row.addClass('checklist-upload-missing');
+        $input.prop('required', true);
+        var labelText = $row.find('[data-title-application-label]').text().trim() ||
+          $row.find('> label').clone().children().remove().end().text().trim();
+        missing.push(labelText);
+      } else {
+        $row.removeClass('checklist-upload-missing');
+        $input.prop('required', false);
+      }
+    });
+
+    if (hasJurisdiction && missing.length > 0) {
+      $missingWarning
+        .html('<strong>Required documents missing (' + missing.length + '):</strong> Upload all required documents above before proceeding — ' + escapeHtml(missing.join(', ')) + '.')
+        .show();
+      $submitBtn.prop('disabled', true);
+      return false;
+    }
+
+    $missingWarning.hide().empty();
+    $submitBtn.prop('disabled', false);
+    return true;
+  }
+
   function updateChecklistBadges(rule) {
     var hasLien = $hasLien.is(':checked');
+    if (rule && rule.required_forms && rule.required_forms.length) {
+      $('[data-title-application-label]').text(rule.name + ' Title Application (' + rule.required_forms[0] + ')');
+    } else if (rule) {
+      $('[data-title-application-label]').text(rule.name + ' Title Application');
+    } else {
+      $('[data-title-application-label]').text('State / Provincial Title Application');
+    }
+
     $('[data-rule-flag]').each(function() {
       var $row = $(this);
       var flag = $row.data('rule-flag');
@@ -48,6 +122,8 @@ $(document).on('ready turbolinks:load', function() {
         $badge.text('Not required').removeClass('checklist-tag-req').addClass('checklist-tag-opt');
       }
     });
+
+    validateRequiredUploads(rule);
   }
 
   function renderRulePanel(rule) {
@@ -138,13 +214,35 @@ $(document).on('ready turbolinks:load', function() {
   });
 
   $('#title_transfer_title_type').on('change', function() {
+    syncOwnershipBox();
     if ($jurisdiction.val()) {
       fetchRule($jurisdiction.val());
+    } else {
+      validateRequiredUploads(currentRule);
     }
   });
 
+  $(document).on('change', '[data-doc-upload-input]', function() {
+    var $input = $(this);
+    var $box = $input.closest('.checklist-upload-box');
+    if ($input[0].files && $input[0].files.length > 0) {
+      $box.find('input[type="checkbox"]').prop('checked', true);
+    }
+    validateRequiredUploads(currentRule);
+  });
+
+  $form.on('submit', function(e) {
+    if (!validateRequiredUploads(currentRule)) {
+      e.preventDefault();
+    }
+  });
+
+  syncOwnershipBox();
+
   if ($jurisdiction.val()) {
     fetchRule($jurisdiction.val());
+  } else {
+    validateRequiredUploads(null);
   }
 
   $hasLien.on('change', function() {

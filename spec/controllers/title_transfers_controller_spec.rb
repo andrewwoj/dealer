@@ -112,6 +112,27 @@ RSpec.describe TitleTransfersController, type: :controller do
   end
 
   describe 'POST #create' do
+    def sample_upload(name = 'doc.pdf')
+      Rack::Test::UploadedFile.new(
+        StringIO.new('%PDF-1.4 sample content'),
+        'application/pdf',
+        true,
+        original_filename: name
+      )
+    end
+
+    let(:ohio_required_uploads) do
+      {
+        title_application: sample_upload('bmv3774.pdf'),
+        mso_document: sample_upload('mso.pdf'),
+        bill_of_sale: sample_upload('bill_of_sale.pdf'),
+        odometer_disclosure: sample_upload('odometer.pdf'),
+        notarized_title: sample_upload('notary.pdf'),
+        vin_inspection: sample_upload('vin_inspection.pdf'),
+        proof_of_insurance: sample_upload('insurance.pdf')
+      }
+    end
+
     let(:valid_params) do
       {
         vehicle_id: vehicle.id,
@@ -131,24 +152,41 @@ RSpec.describe TitleTransfersController, type: :controller do
       }
     end
 
-    it 'creates a pending transfer when state-specific requirements are missing' do
+    it 'blocks creating a transfer when required state documents are not uploaded' do
       expect do
         post :create, params: { title_transfer: valid_params }
+      end.not_to change(TitleTransfer, :count)
+
+      expect(response).to render_template(:new)
+      expect(assigns(:title_transfer).errors[:base].join).to include('Required Ohio documents must be uploaded before proceeding')
+    end
+
+    it 'creates a pending transfer when required documents are uploaded but checklist items are still missing' do
+      expect do
+        post :create, params: {
+          title_transfer: valid_params.merge(uploaded_documents: ohio_required_uploads)
+        }
       end.to change(TitleTransfer, :count).by(1)
 
       transfer = TitleTransfer.last
+      expect(transfer.documents.count).to eq(7)
       expect(transfer.status).to eq('pending_requirements')
       expect(transfer.filing_deadline).to eq(Date.current + 30.days)
       expect(response).to redirect_to(transfer)
     end
 
-    it 'creates a pending transfer until required state documents are uploaded' do
+    it 'creates a compliant transfer when all state checklist items and required documents are provided' do
       post :create, params: {
-        title_transfer: valid_params.merge(notarization_completed: true, vin_inspection_completed: true)
+        title_transfer: valid_params.merge(
+          notarization_completed: true,
+          vin_inspection_completed: true,
+          uploaded_documents: ohio_required_uploads
+        )
       }
 
       transfer = TitleTransfer.last
-      expect(transfer.status).to eq('pending_requirements')
+      expect(transfer.status).to eq('compliant')
+      expect(transfer.documents.count).to eq(7)
       expect(response).to redirect_to(transfer)
     end
   end

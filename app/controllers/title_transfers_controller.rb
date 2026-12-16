@@ -30,7 +30,10 @@ class TitleTransfersController < ApplicationController
   end
 
   def create
-    @title_transfer = TitleTransfers::Create.new(title_transfer_params).call
+    @title_transfer = TitleTransfers::Create.new(
+      title_transfer_params,
+      uploaded_documents: uploaded_documents_params
+    ).call
 
     if @title_transfer.persisted?
       flash[:notice] = if @title_transfer.compliant?
@@ -55,7 +58,11 @@ class TitleTransfersController < ApplicationController
   end
 
   def update
-    if TitleTransfers::Update.new(@title_transfer, title_transfer_params).call
+    if TitleTransfers::Update.new(
+      @title_transfer,
+      title_transfer_params,
+      uploaded_documents: uploaded_documents_params
+    ).call
       flash[:notice] = if @title_transfer.compliant?
                          "Ruleset check passed for #{@title_transfer.jurisdiction_name}. Ready to complete."
                        else
@@ -121,6 +128,11 @@ class TitleTransfersController < ApplicationController
       @available_vehicles = [@title_transfer.vehicle] + @available_vehicles.to_a
     end
     @jurisdiction_options = TitleTransfers::Ruleset.grouped_options_for_select
+    @existing_documents_by_type = if @title_transfer&.persisted?
+                                    @title_transfer.documents.without_file_data.recent.group_by(&:document_type)
+                                  else
+                                    {}
+                                  end
   end
 
   def prefill_from_vehicle(vehicle_id)
@@ -144,5 +156,12 @@ class TitleTransfersController < ApplicationController
       :safety_inspection_completed, :proof_of_insurance_verified, :customs_riv_cleared,
       :notes
     )
+  end
+
+  def uploaded_documents_params
+    raw = params.dig(:title_transfer, :uploaded_documents)
+    return {} unless raw.respond_to?(:permit)
+
+    raw.permit(*TitleTransferDocument::DOCUMENT_TYPES).to_h
   end
 end

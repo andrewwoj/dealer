@@ -15,7 +15,7 @@ RSpec.feature 'Title transfers', type: :feature do
     expect(current_path).to eq(new_user_session_path)
   end
 
-  scenario 'start a title transfer from a vehicle, resolve Ohio-specific rules and required document uploads, and complete transfer' do
+  scenario 'start a title transfer from a vehicle, enforce inline Ohio document uploads, and complete transfer' do
     login_as(admin, scope: :user)
     visit vehicle_path(vehicle)
     click_link 'Start Title Transfer'
@@ -31,23 +31,10 @@ RSpec.feature 'Title transfers', type: :feature do
     check 'Odometer Disclosure Statement Signed'
     check 'Buyer Proof of Insurance Verified'
 
+    # Attempting to proceed without uploading Ohio's required documents is blocked
     click_button 'Run Ruleset Check & Save'
-
-    expect(page).to have_content('Pending Requirements')
-    expect(page).to have_content('Ohio Bureau of Motor Vehicles')
-    expect(page).to have_content('0 / 7 Uploaded')
-    expect(page).to have_content('Notarized Title Assignment (Ohio)')
-    expect(page).to have_content('Physical VIN Inspection Certificate (Ohio)')
-
-    click_link 'Update Compliance Checklist'
-    check 'Notarized Title Assignment / Application Completed'
-    check 'Physical VIN Verification / Inspection Completed'
-    click_button 'Run Ruleset Check & Save'
-
-    # Still blocked from completion until all 7 required Ohio documents are uploaded
-    expect(page).to have_content('Pending Requirements')
-    expect(page).to have_content('7 missing required document(s)')
-    expect(page).not_to have_button('Complete Title Transfer')
+    expect(page).to have_content('Required Ohio documents must be uploaded before proceeding')
+    expect(TitleTransfer.count).to eq(0)
 
     sample_file = Tempfile.new(['ohio_doc', '.txt'])
     sample_file.write('Sample dealer compliance document')
@@ -63,17 +50,24 @@ RSpec.feature 'Title transfers', type: :feature do
         vin_inspection
         proof_of_insurance
       ].each do |doc_type|
-        within("#doc-req-#{doc_type}") do
-          attach_file("upload_#{doc_type}", sample_file.path)
-          click_button 'Upload Document'
-        end
+        attach_file("doc_upload_#{doc_type}", sample_file.path)
       end
+
+      click_button 'Run Ruleset Check & Save'
     ensure
       sample_file.close
       sample_file.unlink
     end
 
+    expect(page).to have_content('Pending Requirements')
+    expect(page).to have_content('Ohio Bureau of Motor Vehicles')
     expect(page).to have_content('7 / 7 Uploaded')
+
+    click_link 'Update Compliance Checklist'
+    check 'Notarized Title Assignment / Application Completed'
+    check 'Physical VIN Verification / Inspection Completed'
+    click_button 'Run Ruleset Check & Save'
+
     expect(page).to have_content('Compliant — Ready to Complete')
     click_button 'Complete Title Transfer'
 
@@ -96,10 +90,33 @@ RSpec.feature 'Title transfers', type: :feature do
     check 'Odometer Disclosure Statement Signed'
     check 'Buyer Proof of Insurance Verified'
 
-    click_button 'Run Ruleset Check & Save'
+    sample_file = Tempfile.new(['ontario_doc', '.txt'])
+    sample_file.write('Sample Ontario cross-border document')
+    sample_file.rewind
+
+    begin
+      %w[
+        title_application
+        mso_document
+        bill_of_sale
+        odometer_disclosure
+        vin_inspection
+        safety_inspection
+        proof_of_insurance
+        customs_riv
+      ].each do |doc_type|
+        attach_file("doc_upload_#{doc_type}", sample_file.path)
+      end
+
+      click_button 'Run Ruleset Check & Save'
+    ensure
+      sample_file.close
+      sample_file.unlink
+    end
 
     expect(page).to have_content('Ontario Ministry of Transportation')
     expect(page).to have_content('Canada Customs / RIV Form 1 Import Clearance')
+    expect(page).to have_content('8 / 8 Uploaded')
     expect(page).to have_content('Pending Requirements')
   end
 

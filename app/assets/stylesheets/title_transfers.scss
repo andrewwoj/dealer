@@ -408,6 +408,49 @@
   border-top: 1px solid $line;
 }
 
+.checklist-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-box-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.checklist-upload-label {
+  margin: 0;
+  font-weight: 500;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.checklist-uploaded-file {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: #e8f3ec;
+  color: #1f5c37;
+  border: 1px solid #a8d4b7;
+}
+
+.checklist-upload-missing {
+  border-color: #d9a19b !important;
+  background: #fdf6f5 !important;
+}
+
 @media (max-width: 960px) {
   .transfer-workspace {
     grid-template-columns: minmax(0, 1fr);

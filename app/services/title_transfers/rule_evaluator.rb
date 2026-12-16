@@ -335,7 +335,9 @@ module TitleTransfers
 
     def evaluate_document_requirements
       uploaded_docs = if title_transfer.persisted?
-                        title_transfer.documents.without_file_data.recent.to_a
+                        persisted_docs = title_transfer.documents.without_file_data.recent.to_a
+                        unsaved_docs = title_transfer.documents.target.select(&:new_record?)
+                        persisted_docs + unsaved_docs
                       else
                         title_transfer.documents.to_a
                       end
