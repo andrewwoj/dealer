@@ -168,7 +168,7 @@ $(document).on('ready turbolinks:load', function() {
     $('#title_transfer_sale_price').val(price || '');
     $('#title_transfer_odometer_reading').val(mileage || '');
     if (titleType) {
-      $('#title_transfer_title_type').val(titleType);
+      $('#title_transfer_title_type').val(titleType).trigger('change');
     }
   });
 });
