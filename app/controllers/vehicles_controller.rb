@@ -34,6 +34,9 @@ class VehiclesController < ApplicationController
     Vehicles::Delete.new(@vehicle).call
     flash[:notice] = 'Vehicle has been completely removed.'
     redirect_to root_path
+  rescue ActiveRecord::RecordNotDestroyed
+    flash[:error] = 'Cannot delete a vehicle with existing title transfer records. Archive it instead.'
+    redirect_to vehicle_path(@vehicle)
   end
 
   def archive
