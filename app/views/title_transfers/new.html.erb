@@ -1,0 +1,12 @@
+<% content_for :title, 'New Title Transfer' %>
+
+<section class="site-shell site-section">
+  <%= link_to '← Back to Title Transfers', title_transfers_path, class: 'vehicle-breadcrumb' %>
+  <header class="page-intro">
+    <p class="eyebrow">Dealer Operations / Compliance</p>
+    <h1>Start title transfer</h1>
+    <p class="muted">Select the purchased vehicle and buyer's US state or Canadian province to check against its governing dealer-to-buyer ruleset.</p>
+  </header>
+
+  <%= render 'form' %>
+</section>

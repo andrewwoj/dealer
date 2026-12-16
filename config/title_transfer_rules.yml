@@ -1,0 +1,1412 @@
+# Dealer-to-Buyer Vehicle Title Transfer Ruleset
+# Covers all 50 US States and all 13 Canadian Provinces & Territories.
+# Used by TitleTransfers::Ruleset and TitleTransfers::RuleEvaluator.
+
+jurisdictions:
+  # ==========================================================================
+  # UNITED STATES (50 States)
+  # ==========================================================================
+  AL:
+    name: Alabama
+    country: US
+    agency: Alabama Department of Revenue (ADOR) Motor Vehicle Division
+    filing_deadline_days: 20
+    electronic_filing: mandatory
+    title_fee_cents: 1800
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 20
+    customs_riv_required: false
+    required_forms:
+      - MVT 5-1E (Application for Certificate of Title via ALTS)
+      - Dealer Bill of Sale
+    notes: Designated agent dealers must file title applications electronically through ALTS within 20 calendar days.
+
+  AK:
+    name: Alaska
+    country: US
+    agency: Alaska Division of Motor Vehicles (DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form 812 (Application for Title and Registration)
+      - Dealer Bill of Sale
+    notes: Dealers submit Form 812 with MSO or assigned title within 30 days of delivery.
+
+  AZ:
+    name: Arizona
+    country: US
+    agency: Arizona DOT Motor Vehicle Division (ADOT MVD)
+    filing_deadline_days: 15
+    electronic_filing: mandatory
+    title_fee_cents: 400
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form 96-0236 (Title and Registration Application)
+      - Dealer Bill of Sale & Odometer Statement
+    notes: Arizona dealers must process title transfers via ADOT MVD electronic dealer services within 15 days; EVs are exempt from Maricopa/Pima emissions tests.
+
+  AR:
+    name: Arkansas
+    country: US
+    agency: Arkansas Department of Finance and Administration (DFA) OMV
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form 10-381 (Vehicle Registration Application)
+      - Dealer Bill of Sale / Invoice
+    notes: Arkansas requires proof of insurance and dealer assignment within 30 days of sale.
+
+  CA:
+    name: California
+    country: US
+    agency: California Department of Motor Vehicles (DMV)
+    filing_deadline_days: 20
+    used_filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 2300
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 90
+    customs_riv_required: false
+    required_forms:
+      - REG 397 (Application for Registration of New Vehicle / Report of Sale)
+      - REG 262 (Vehicle/Vessel Transfer and Reassignment Form)
+    notes: California dealers must file via BPA/ELT within 20 days for new vehicles (30 days used) and issue temporary license plates; zero-emission vehicles are smog-exempt.
+
+  CO:
+    name: Colorado
+    country: US
+    agency: Colorado Division of Motor Vehicles (DOR DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 720
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - DR 2395 (Application for Title and/or Registration)
+      - DR 2698 (Verification of Vehicle Identification Number)
+    notes: Colorado requires VIN verification (DR 2698) for out-of-state titles and filing with the buyer's county clerk within 30 days.
+
+  CT:
+    name: Connecticut
+    country: US
+    agency: Connecticut Department of Motor Vehicles (DMV)
+    filing_deadline_days: 20
+    electronic_filing: mandatory
+    title_fee_cents: 2500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form H-13B (Application for Registration and Certificate of Title)
+      - Dealer Bill of Sale
+    notes: Connecticut dealers must use the DMV online dealer registration system and maintain valid buyer insurance verification.
+
+  DE:
+    name: Delaware
+    country: US
+    agency: Delaware Division of Motor Vehicles (DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 3500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form MV212 (Application for Title)
+      - Dealer Bill of Sale
+    notes: Delaware charges a document fee based on purchase price alongside the $35 base title fee ($55 with lien).
+
+  FL:
+    name: Florida
+    country: US
+    agency: Florida Highway Safety and Motor Vehicles (FLHSMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 7525
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - HSMV 82040 (Application for Certificate of Title)
+      - HSMV 82042 (VIN and Odometer Verification)
+    notes: Florida dealers must file via EFS within 30 calendar days and verify VIN/odometer on HSMV 82042 for out-of-state titles.
+
+  GA:
+    name: Georgia
+    country: US
+    agency: Georgia Department of Revenue Motor Vehicle Division (DOR MVD)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 1800
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form MV-1 (Title/Tag Application)
+      - Form T-7 (Bill of Sale)
+    notes: Georgia dealers must submit title applications electronically through ETR within 30 days and collect Title Ad Valorem Tax (TAVT).
+
+  HI:
+    name: Hawaii
+    country: US
+    agency: Hawaii County Motor Vehicle Registration Offices
+    filing_deadline_days: 30
+    electronic_filing: paper_only
+    title_fee_cents: 1000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - County Certificate of Title Transfer Application
+      - Hawaii Periodic Motor Vehicle Safety Inspection Certificate
+    notes: Hawaii title transfers are processed by county offices and require a valid Hawaii safety inspection certificate prior to registration.
+
+  ID:
+    name: Idaho
+    country: US
+    agency: Idaho Transportation Department Division of Motor Vehicles (ITD DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1400
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form ITD 3337 (Application for Certificate of Title)
+      - Form ITD 3403 (VIN Inspection Certificate)
+    notes: Idaho dealers have 30 days to deliver title documentation to the county assessor; out-of-state titles require a VIN inspection.
+
+  IL:
+    name: Illinois
+    country: US
+    agency: Illinois Secretary of State Vehicle Services Department
+    filing_deadline_days: 20
+    electronic_filing: mandatory
+    title_fee_cents: 16500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 90
+    customs_riv_required: false
+    required_forms:
+      - Form VSD 190 (Application for Vehicle Transaction)
+      - Form ST-556 (Sales Tax Transaction Return)
+    notes: Illinois dealers must submit VSD 190 and ST-556 electronically via ERT within 20 days of delivery.
+
+  IN:
+    name: Indiana
+    country: US
+    agency: Indiana Bureau of Motor Vehicles (BMV)
+    filing_deadline_days: 31
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - State Form 205 (Application for Certificate of Title)
+      - State Form 39530 (Physical Inspection of a Vehicle VIN)
+    notes: Indiana dealers must deliver the title or file electronically within 31 days; out-of-state vehicles require VIN inspection (Form 39530).
+
+  IA:
+    name: Iowa
+    country: US
+    agency: Iowa Department of Transportation (Iowa DOT)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 2500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form 411007 (Application for Certificate of Title and/or Registration)
+      - Dealer Bill of Sale
+    notes: Iowa transfers are submitted to the buyer's county treasurer within 30 calendar days of purchase.
+
+  KS:
+    name: Kansas
+    country: US
+    agency: Kansas Department of Revenue Division of Vehicles
+    filing_deadline_days: 60
+    electronic_filing: optional
+    title_fee_cents: 1000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form TR-212a (Title and Registration Manual Application)
+      - Form MVE-1 (Kansas Highway Patrol VIN Inspection)
+    notes: Kansas requires a Highway Patrol VIN inspection (MVE-1) for out-of-state titles and filing within 60 days.
+
+  KY:
+    name: Kentucky
+    country: US
+    agency: Kentucky Transportation Cabinet Division of Motor Vehicle Licensing
+    filing_deadline_days: 15
+    electronic_filing: optional
+    title_fee_cents: 900
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form TC 96-182 (Application for Kentucky Certificate of Title or Registration)
+      - Sheriff VIN Inspection Certificate
+    notes: Kentucky requires notarized signatures on TC 96-182 and sheriff VIN inspection for out-of-state vehicles within 15 days.
+
+  LA:
+    name: Louisiana
+    country: US
+    agency: Louisiana Office of Motor Vehicles (OMV)
+    filing_deadline_days: 40
+    electronic_filing: mandatory
+    title_fee_cents: 6850
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form DPSMV 1799 (Vehicle Application)
+      - Notarized Bill of Sale / Act of Sale
+    notes: Louisiana requires a notarized Act of Sale/title assignment, safety inspection, and dealer electronic filing within 40 days.
+
+  ME:
+    name: Maine
+    country: US
+    agency: Maine Bureau of Motor Vehicles (BMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 3300
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 14
+    customs_riv_required: false
+    required_forms:
+      - Form MVT-2 (Application for Certificate of Title)
+      - Maine Safety Inspection Sticker Verification
+    notes: Maine dealers must furnish a valid state safety inspection sticker and submit Form MVT-2 within 30 days.
+
+  MD:
+    name: Maryland
+    country: US
+    agency: Maryland Motor Vehicle Administration (MVA)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 10000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form VR-005 (Application for Certificate of Title)
+      - Maryland Safety Inspection Certificate (Pre-Owned)
+    notes: Maryland dealers file via ERT within 30 days; pre-owned vehicles require a Maryland Safety Inspection Certificate (new EVs exempt from emissions).
+
+  MA:
+    name: Massachusetts
+    country: US
+    agency: Massachusetts Registry of Motor Vehicles (RMV)
+    filing_deadline_days: 10
+    electronic_filing: mandatory
+    title_fee_cents: 7500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 0
+    customs_riv_required: false
+    required_forms:
+      - Form RTA (Registration and Title Application)
+      - Insurance Stamp Certification
+    notes: Massachusetts does not issue temporary tags for in-state buyers; dealers must submit RTA with insurer stamp within 10 days and buyer completes safety inspection within 7 days.
+
+  MI:
+    name: Michigan
+    country: US
+    agency: Michigan Department of State (MDOS)
+    filing_deadline_days: 15
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 15
+    customs_riv_required: false
+    required_forms:
+      - Form RD-108 (Application for Michigan Title & Registration)
+      - Michigan No-Fault Proof of Insurance
+    notes: Michigan dealers must file Form RD-108 via CARS e-Services within 15 days of delivery and verify Michigan no-fault insurance.
+
+  MN:
+    name: Minnesota
+    country: US
+    agency: Minnesota Driver and Vehicle Services (DVS)
+    filing_deadline_days: 10
+    filing_deadline_unit: business_days
+    electronic_filing: mandatory
+    title_fee_cents: 825
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form PS2000 (Application to Title and Register a Motor Vehicle)
+      - Dealer Bill of Sale
+    notes: Minnesota dealers must submit title transfer applications within 10 business days through DVS electronic filing.
+
+  MS:
+    name: Mississippi
+    country: US
+    agency: Mississippi Department of Revenue (DOR) Title Bureau
+    filing_deadline_days: 7
+    filing_deadline_unit: business_days
+    electronic_filing: optional
+    title_fee_cents: 900
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 7
+    customs_riv_required: false
+    required_forms:
+      - Form 78-002 (Application for Certificate of Title)
+      - Dealer Bill of Sale
+    notes: Mississippi requires designated agent dealers to forward title applications to the county tax collector within 7 working days.
+
+  MO:
+    name: Missouri
+    country: US
+    agency: Missouri Department of Revenue (DOR) Motor Vehicle Bureau
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1450
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form 108 (Application for Missouri Title and License)
+      - Missouri Safety Inspection Certificate
+    notes: Missouri requires safety inspection verification (where applicable by age/mileage) and title transfer within 30 days.
+
+  MT:
+    name: Montana
+    country: US
+    agency: Montana Motor Vehicle Division (MVD)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1200
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 40
+    customs_riv_required: false
+    required_forms:
+      - Form MV1 (Application for Certificate of Title for a Motor Vehicle)
+      - Notarized Title Assignment / Bill of Sale
+    notes: Montana requires notarization on title transfer signatures and dealer submission to the county treasurer within 30 days.
+
+  NE:
+    name: Nebraska
+    country: US
+    agency: Nebraska Department of Motor Vehicles (DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form RV-707 (Application for Certificate of Title)
+      - Nebraska Sheriff VIN Inspection Certificate
+    notes: Nebraska requires a county sheriff VIN inspection for out-of-state titles and filing within 30 days of purchase.
+
+  NV:
+    name: Nevada
+    country: US
+    agency: Nevada Department of Motor Vehicles (DMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 2925
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - EDRS Dealer Report of Sale
+      - Form VP-222 (Application for Vehicle Registration)
+    notes: Nevada dealers submit Electronic Dealer Report of Sale (EDRS) within 30 days; battery electric vehicles are exempt from smog checks.
+
+  NH:
+    name: New Hampshire
+    country: US
+    agency: New Hampshire Division of Motor Vehicles (DMV)
+    filing_deadline_days: 20
+    electronic_filing: optional
+    title_fee_cents: 2500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: false
+    temporary_tag_days: 20
+    customs_riv_required: false
+    required_forms:
+      - Form TDMV 23 (Application for Certificate of Title)
+      - New Hampshire Safety Inspection Verification
+    notes: New Hampshire does not mandate auto insurance for registration, but requires a state safety inspection and TDMV 23 submission within 20 days.
+
+  NJ:
+    name: New Jersey
+    country: US
+    agency: New Jersey Motor Vehicle Commission (NJMVC)
+    filing_deadline_days: 20
+    electronic_filing: mandatory
+    title_fee_cents: 6000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form OS/SS-UTA (Universal Title Application)
+      - Dealer Bill of Sale
+    notes: New Jersey dealers process title transfers via NJMVC electronic dealer services within 20 days ($85 title fee if financed with a lien); EVs are inspection-exempt.
+
+  NM:
+    name: New Mexico
+    country: US
+    agency: New Mexico Motor Vehicle Division (MVD)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form MVD-10002 (Application for Vehicle Title and Registration)
+      - Form MVD-10861 (VIN Inspection)
+    notes: New Mexico requires VIN verification on out-of-state titles and filing within 30 days.
+
+  NY:
+    name: New York
+    country: US
+    agency: New York State Department of Motor Vehicles (NYS DMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 5000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form MV-50 (Retail Certificate of Sale)
+      - Form MV-82 (Vehicle Registration/Title Application)
+      - NYS Safety Inspection Sticker
+    notes: New York dealers must issue MV-50 via VERIFI, provide a NYS safety inspection (EVs exempt from emissions), and verify NY insurance ID card.
+
+  NC:
+    name: North Carolina
+    country: US
+    agency: North Carolina Division of Motor Vehicles (NCDMV)
+    filing_deadline_days: 20
+    electronic_filing: optional
+    title_fee_cents: 5600
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form MVR-1 (Title Application - Notarized)
+      - Form MVR-180 (Odometer Disclosure Statement)
+      - NC Safety Inspection Certificate
+    notes: North Carolina requires notarized title assignment on MVR-1, NC liability insurance, and state safety inspection (EVs exempt from emissions).
+
+  ND:
+    name: North Dakota
+    country: US
+    agency: North Dakota Department of Transportation (NDDOT) MVD
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form SFN 2872 (Application for Certificate of Title & Registration)
+      - Dealer Bill of Sale
+    notes: North Dakota dealers submit SFN 2872 and supporting ownership documents to NDDOT within 30 days.
+
+  OH:
+    name: Ohio
+    country: US
+    agency: Ohio Bureau of Motor Vehicles (Ohio BMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form BMV 3774 (Application for Certificate of Title - Notarized)
+      - Form BMV 3706 (Out-of-State VIN Inspection)
+    notes: Ohio requires notarization on title assignments and BMV 3774, plus an out-of-state VIN inspection where applicable, filed within 30 days.
+
+  OK:
+    name: Oklahoma
+    country: US
+    agency: Service Oklahoma (Motor Vehicle Services)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1100
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 10
+    customs_riv_required: false
+    required_forms:
+      - Form 701-6 (Application for Oklahoma Certificate of Title)
+      - Notarized Assignment & VIN/Odometer Inspection
+    notes: Oklahoma requires notarized title assignment and VIN/odometer inspection for out-of-state titles; dealer temporary tags are valid 10 days.
+
+  OR:
+    name: Oregon
+    country: US
+    agency: Oregon Driver and Motor Vehicle Services (Oregon DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 10100
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 90
+    customs_riv_required: false
+    required_forms:
+      - Form 735-226 (Application for Title and Registration)
+      - Form 735-11 (VIN Inspection)
+    notes: Oregon dealers must submit title paperwork within 30 days; out-of-state vehicles require a VIN inspection and EVs pay the standard zero-emission title tier.
+
+  PA:
+    name: Pennsylvania
+    country: US
+    agency: Pennsylvania Department of Transportation (PennDOT)
+    filing_deadline_days: 20
+    electronic_filing: mandatory
+    title_fee_cents: 6700
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form MV-1 or MV-4ST (Vehicle Sales and Use Tax Return / Application for Registration)
+      - PennDOT Safety Inspection Certificate
+    notes: Pennsylvania requires authorized notary/agent verification, PennDOT safety inspection (EVs exempt from emissions), and submission within 20 days.
+
+  RI:
+    name: Rhode Island
+    country: US
+    agency: Rhode Island Division of Motor Vehicles (RI DMV)
+    filing_deadline_days: 20
+    electronic_filing: optional
+    title_fee_cents: 5250
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 20
+    customs_riv_required: false
+    required_forms:
+      - Form TR-1 (Application for Registration and Title Certificate)
+      - RI VIN Check & Safety Inspection Certificate
+    notes: Rhode Island requires municipal police VIN check for out-of-state titles and a RI safety inspection within 5 days of registration.
+
+  SC:
+    name: South Carolina
+    country: US
+    agency: South Carolina Department of Motor Vehicles (SCDMV)
+    filing_deadline_days: 45
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form 400 (Application for Certificate of Title and Registration)
+      - Dealer Bill of Sale
+    notes: South Carolina dealers file through EVR within 45 days and collect the capped Infrastructure Maintenance Fee (IMF).
+
+  SD:
+    name: South Dakota
+    country: US
+    agency: South Dakota Department of Revenue Motor Vehicle Division
+    filing_deadline_days: 45
+    electronic_filing: optional
+    title_fee_cents: 1000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form MV-608 (Application for Motor Vehicle Title & Registration)
+      - Dealer Bill of Sale
+    notes: South Dakota dealers must submit Form MV-608 to the buyer's county treasurer within 45 calendar days of sale.
+
+  TN:
+    name: Tennessee
+    country: US
+    agency: Tennessee Department of Revenue Vehicle Services Division
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1400
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form RV-F1315201 (Multi-Purpose Application for Certificate of Title)
+      - Dealer Bill of Sale
+    notes: Tennessee dealers submit title applications to the buyer's county clerk within 30 days of purchase.
+
+  TX:
+    name: Texas
+    country: US
+    agency: Texas Department of Motor Vehicles (TxDMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 3300
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form 130-U (Application for Texas Title and/or Registration)
+      - Form VTR-271-A (Power of Attorney / Dealer Assignment)
+    notes: Texas dealers must file Form 130-U via webDEALER within 30 calendar days (45 days for seller-financed sales); Texas eliminated non-commercial safety inspections and EVs are emissions-exempt.
+
+  UT:
+    name: Utah
+    country: US
+    agency: Utah Division of Motor Vehicles (Utah DMV)
+    filing_deadline_days: 45
+    electronic_filing: optional
+    title_fee_cents: 600
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form TC-656 (Utah Title Application)
+      - Form TC-661 (Certificate of Inspection / VIN Verification)
+    notes: Utah requires VIN inspection (TC-661) for out-of-state titles and filing within 45 days; EVs are exempt from county emissions tests.
+
+  VT:
+    name: Vermont
+    country: US
+    agency: Vermont Department of Motor Vehicles (Vermont DMV)
+    filing_deadline_days: 15
+    electronic_filing: optional
+    title_fee_cents: 4200
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form VD-119 (Vermont Registration, Tax & Title Application)
+      - Form VT-010 (VIN Verification)
+    notes: Vermont requires VIN verification for out-of-state vehicles, Vermont safety inspection within 15 days, and dealer filing within 15 days.
+
+  VA:
+    name: Virginia
+    country: US
+    agency: Virginia Department of Motor Vehicles (Virginia DMV)
+    filing_deadline_days: 30
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: false
+    required_forms:
+      - Form VSA 17A (Application for Certificate of Title and Registration)
+      - Virginia State Police Safety Inspection Sticker
+    notes: Virginia dealers file via DMV Online Dealer within 30 days and must ensure a current Virginia safety inspection sticker (EVs exempt from Northern VA emissions).
+
+  WA:
+    name: Washington
+    country: US
+    agency: Washington State Department of Licensing (WA DOL)
+    filing_deadline_days: 15
+    electronic_filing: mandatory
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 45
+    customs_riv_required: false
+    required_forms:
+      - Form TD-420-001 (Vehicle Title Application)
+      - Form TD-420-065 (Vehicle/Vessel Bill of Sale)
+    notes: Washington dealers must apply for title transfer within 15 days of delivery through DOL electronic filing.
+
+  WV:
+    name: West Virginia
+    country: US
+    agency: West Virginia Division of Motor Vehicles (WV DMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form DMV-1-TR (Application for Certificate of Title)
+      - West Virginia Motor Vehicle Safety Inspection Sticker
+    notes: West Virginia requires a valid state safety inspection sticker and submission of DMV-1-TR within 30 days.
+
+  WI:
+    name: Wisconsin
+    country: US
+    agency: Wisconsin Department of Transportation (WisDOT DMV)
+    filing_deadline_days: 7
+    filing_deadline_unit: business_days
+    electronic_filing: mandatory
+    title_fee_cents: 16450
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: false
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 90
+    customs_riv_required: false
+    required_forms:
+      - Form MV11 (Wisconsin Title & License Plate Application)
+      - Wisconsin Buyers Guide / Dealer Contract
+    notes: Wisconsin dealers must process title applications electronically via eMV PARTNER within 7 business days of delivery.
+
+  WY:
+    name: Wyoming
+    country: US
+    agency: Wyoming Department of Transportation (WYDOT) & County Clerks
+    filing_deadline_days: 45
+    electronic_filing: paper_only
+    title_fee_cents: 1500
+    notarization_required: true
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 60
+    customs_riv_required: false
+    required_forms:
+      - Form MV-300A (Application for Certificate of Title and VIN/HIN Inspection)
+      - Notarized Bill of Sale / Title Assignment
+    notes: Wyoming requires notarized title transfer signatures and a law enforcement VIN inspection for out-of-state titles, filed with the county clerk within 45 days.
+
+  # ==========================================================================
+  # CANADA (10 Provinces & 3 Territories)
+  # ==========================================================================
+  AB:
+    name: Alberta
+    country: CA
+    agency: Service Alberta (Alberta Registries)
+    filing_deadline_days: 14
+    electronic_filing: optional
+    title_fee_cents: 2800
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 14
+    customs_riv_required: true
+    required_forms:
+      - Alberta Bill of Sale (REG3126)
+      - Out-of-Province Vehicle Inspection Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Alberta requires proof of ownership (bill of sale), valid Alberta insurance, Out-of-Province inspection, and CBSA/RIV Form 1 clearance for US dealer sales.
+
+  BC:
+    name: British Columbia
+    country: CA
+    agency: Insurance Corporation of British Columbia (ICBC)
+    filing_deadline_days: 10
+    electronic_filing: optional
+    title_fee_cents: 2800
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 10
+    customs_riv_required: true
+    required_forms:
+      - ICBC Transfer/Tax Form (APV9T)
+      - BC Designated Inspection Facility Safety Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: British Columbia requires ICBC APV9T transfer form within 10 days, ICBC Autoplan insurance, provincial safety inspection, and RIV Form 1 import clearance.
+
+  MB:
+    name: Manitoba
+    country: CA
+    agency: Manitoba Public Insurance (MPI)
+    filing_deadline_days: 7
+    electronic_filing: optional
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 7
+    customs_riv_required: true
+    required_forms:
+      - Transfer of Ownership Document (TOD) & Bill of Sale
+      - Manitoba Certificate of Inspection (COI)
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Manitoba requires a valid Certificate of Inspection (COI), MPI Autopac coverage, and RIV Form 1 import clearance within 7 days.
+
+  NB:
+    name: New Brunswick
+    country: CA
+    agency: Service New Brunswick (SNB) Motor Vehicle Branch
+    filing_deadline_days: 14
+    electronic_filing: optional
+    title_fee_cents: 1700
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 14
+    customs_riv_required: true
+    required_forms:
+      - SNB Certificate of Registration Transfer & Bill of Sale
+      - NB Motor Vehicle Inspection Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: New Brunswick requires proof of insurance, provincial MVI safety inspection, and CBSA/RIV Form 1 documentation within 14 days.
+
+  NL:
+    name: Newfoundland and Labrador
+    country: CA
+    agency: Service NL Motor Registration Division (MRD)
+    filing_deadline_days: 10
+    electronic_filing: optional
+    title_fee_cents: 2500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 10
+    customs_riv_required: true
+    required_forms:
+      - MRD Notice of Sale / Bill of Sale
+      - NL Official Motor Vehicle Inspection Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Newfoundland and Labrador requires ownership transfer within 10 days, valid safety inspection, insurance, and RIV Form 1 clearance.
+
+  NS:
+    name: Nova Scotia
+    country: CA
+    agency: Access Nova Scotia Registry of Motor Vehicles (RMV)
+    filing_deadline_days: 30
+    electronic_filing: optional
+    title_fee_cents: 1320
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: true
+    required_forms:
+      - NS Certificate of Registration Transfer & Bill of Sale
+      - NS Motor Vehicle Inspection Sticker
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Nova Scotia requires a current provincial safety inspection, proof of insurance, and RIV Form 1 import clearance within 30 days.
+
+  NT:
+    name: Northwest Territories
+    country: CA
+    agency: Northwest Territories Department of Infrastructure (Driver & Vehicle Services)
+    filing_deadline_days: 30
+    electronic_filing: paper_only
+    title_fee_cents: 2000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: true
+    required_forms:
+      - NWT Bill of Sale & Registration Application
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Northwest Territories requires a signed bill of sale, proof of insurance, VIN verification, and RIV Form 1 for imported vehicles.
+
+  NU:
+    name: Nunavut
+    country: CA
+    agency: Nunavut Department of Economic Development & Transportation (Motor Vehicles Division)
+    filing_deadline_days: 30
+    electronic_filing: paper_only
+    title_fee_cents: 2000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 30
+    customs_riv_required: true
+    required_forms:
+      - Nunavut Vehicle Registration & Ownership Transfer Form
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Nunavut requires bill of sale, proof of liability insurance, VIN verification, and CBSA/RIV Form 1 clearance for US-sourced vehicles.
+
+  "ON":
+    name: Ontario
+    country: CA
+    agency: Ontario Ministry of Transportation (MTO / ServiceOntario)
+    filing_deadline_days: 6
+    electronic_filing: mandatory
+    title_fee_cents: 3200
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 10
+    customs_riv_required: true
+    required_forms:
+      - MTO Application for Vehicle Registration / Transfer
+      - Safety Standards Certificate (SSC)
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Ontario requires ownership registration within 6 days of sale, Safety Standards Certificate (SSC), Ontario insurance, and RIV Form 1 import clearance (EVs exempt from emissions).
+
+  PE:
+    name: Prince Edward Island
+    country: CA
+    agency: PEI Highway Safety Division (Access PEI)
+    filing_deadline_days: 7
+    electronic_filing: paper_only
+    title_fee_cents: 2000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 7
+    customs_riv_required: true
+    required_forms:
+      - PEI Vehicle Registration Transfer & Bill of Sale
+      - PEI Motor Vehicle Inspection Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Prince Edward Island requires ownership transfer within 7 days, a valid PEI safety inspection, insurance, and RIV Form 1 clearance.
+
+  QC:
+    name: Quebec
+    country: CA
+    agency: Societe de l'assurance automobile du Quebec (SAAQ)
+    filing_deadline_days: 15
+    electronic_filing: mandatory
+    title_fee_cents: 1850
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 10
+    customs_riv_required: true
+    required_forms:
+      - SAAQ Form ATAC / Dealer Transfer Declaration
+      - SAAQ Mechanical Inspection Certificate (Out-of-Province/Import)
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Quebec requires SAAQ electronic dealer registration (SAAQclic), mechanical inspection for imported/out-of-province vehicles, and RIV Form 1 clearance.
+
+  SK:
+    name: Saskatchewan
+    country: CA
+    agency: Saskatchewan Government Insurance (SGI)
+    filing_deadline_days: 7
+    electronic_filing: optional
+    title_fee_cents: 1500
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: true
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 7
+    customs_riv_required: true
+    required_forms:
+      - SGI Transfer of Ownership / Bill of Sale
+      - SGI Mechanical Safety Inspection Certificate
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Saskatchewan requires SGI registration within 7 days, mechanical safety inspection for out-of-province/imported vehicles, and RIV Form 1 clearance.
+
+  YT:
+    name: Yukon
+    country: CA
+    agency: Yukon Motor Vehicles Branch
+    filing_deadline_days: 14
+    electronic_filing: paper_only
+    title_fee_cents: 2000
+    notarization_required: false
+    bill_of_sale_required: true
+    odometer_disclosure_required: true
+    lien_release_required: true
+    vin_inspection_required: true
+    safety_inspection_required: false
+    emissions_ev_exempt: true
+    proof_of_insurance_required: true
+    temporary_tag_days: 14
+    customs_riv_required: true
+    required_forms:
+      - Yukon Bill of Sale & Vehicle Registration Application
+      - Transport Canada RIV Form 1 (US-to-Canada Import)
+    notes: Yukon requires signed bill of sale, proof of insurance, VIN verification, and RIV Form 1 import clearance within 14 days.

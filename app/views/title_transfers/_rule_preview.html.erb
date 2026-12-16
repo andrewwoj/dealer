@@ -1,0 +1,78 @@
+<div id="jurisdiction-rules-panel" class="content-surface transfer-rules-sidebar" data-rules-url-template="<%= rule_details_title_transfers_path(jurisdiction_code: '__CODE__', format: :json) %>">
+  <p class="eyebrow">Governing ruleset</p>
+  <% if rule %>
+    <h3 data-rule-title><%= rule.name %> (<%= rule.code %>)</h3>
+    <p class="muted" data-rule-agency><%= rule.agency %></p>
+    <dl class="vehicle-specs" data-rule-specs>
+      <div>
+        <dt>Country</dt>
+        <dd data-rule-country><%= rule.country_name %></dd>
+      </div>
+      <div>
+        <dt>Filing Window</dt>
+        <dd data-rule-deadline><%= rule.filing_deadline_days %> calendar days</dd>
+      </div>
+      <div>
+        <dt>Filing Mode</dt>
+        <dd data-rule-filing-mode><%= electronic_filing_label(rule.electronic_filing) %></dd>
+      </div>
+      <div>
+        <dt>Base Title Fee</dt>
+        <dd data-rule-fee><%= format_fee_cents(rule.title_fee_cents, rule.currency_code) %></dd>
+      </div>
+      <div>
+        <dt>Temp Tag</dt>
+        <dd data-rule-temp-tag><%= rule.temporary_tag_days > 0 ? "#{rule.temporary_tag_days} days" : 'None (direct registration)' %></dd>
+      </div>
+    </dl>
+
+    <div class="rule-preview-section" data-rule-requirements>
+      <p class="eyebrow">Key dealer requirements</p>
+      <ul class="rule-pill-list">
+        <li class="rule-pill <%= rule.notarization_required ? 'rule-pill-req' : 'rule-pill-opt' %>">
+          Notarization: <%= rule.notarization_required ? 'Required' : 'Not required' %>
+        </li>
+        <li class="rule-pill <%= rule.vin_inspection_required ? 'rule-pill-req' : 'rule-pill-opt' %>">
+          VIN Inspection: <%= rule.vin_inspection_required ? 'Required' : 'Not required' %>
+        </li>
+        <li class="rule-pill <%= rule.safety_inspection_required ? 'rule-pill-req' : 'rule-pill-opt' %>">
+          Safety Inspection: <%= rule.safety_inspection_required ? 'Required' : 'Not required' %>
+        </li>
+        <li class="rule-pill <%= rule.proof_of_insurance_required ? 'rule-pill-req' : 'rule-pill-opt' %>">
+          Proof of Insurance: <%= rule.proof_of_insurance_required ? 'Required' : 'Not required' %>
+        </li>
+        <% if rule.customs_riv_required %>
+          <li class="rule-pill rule-pill-req">Canada Customs / RIV Form 1: Required</li>
+        <% end %>
+        <% if rule.emissions_ev_exempt %>
+          <li class="rule-pill rule-pill-exempt">EV Emissions: Exempt</li>
+        <% end %>
+      </ul>
+    </div>
+
+    <div class="rule-preview-section" data-rule-documents>
+      <p class="eyebrow">Required document uploads</p>
+      <ul class="rule-forms-list">
+        <% rule.required_documents.each do |doc| %>
+          <li><%= doc[:label] %></li>
+        <% end %>
+      </ul>
+      <p class="muted small">Upload these required documents on the transfer workspace before completing.</p>
+    </div>
+
+    <div class="rule-preview-section" data-rule-forms>
+      <p class="eyebrow">Required forms</p>
+      <ul class="rule-forms-list">
+        <% rule.required_forms.each do |form_name| %>
+          <li><%= form_name %></li>
+        <% end %>
+      </ul>
+    </div>
+
+    <p class="muted small" data-rule-notes><%= rule.notes %></p>
+  <% else %>
+    <h3 data-rule-title>Select a state or province</h3>
+    <p class="muted" data-rule-agency>Choose any of the 50 US states or 13 Canadian provinces & territories to preview its dealer-to-buyer title transfer requirements, filing deadline, fees, and required forms.</p>
+    <div data-rule-dynamic-body></div>
+  <% end %>
+</div>

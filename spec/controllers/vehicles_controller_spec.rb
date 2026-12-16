@@ -173,6 +173,16 @@ RSpec.describe VehiclesController, type: :controller do
         delete :destroy, params: { id: @vehicle }
         expect(response).to redirect_to(root_url)
       end
+
+      it 'prevents deleting a vehicle that has title transfers' do
+        create(:title_transfer, vehicle: @vehicle)
+        expect do
+          delete :destroy, params: { id: @vehicle.id }
+        end.not_to change(Vehicle, :count)
+        expect(TitleTransfer.count).to eq(1)
+        expect(response).to redirect_to(vehicle_path(@vehicle))
+        expect(flash[:error]).to match(/existing title transfer records/)
+      end
     end
 
     describe 'PATCH #archive' do

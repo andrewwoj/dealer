@@ -1,0 +1,258 @@
+<div class="transfer-workspace">
+  <div class="content-surface">
+    <%= form_for(@title_transfer, html: { class: 'transfer-form', id: 'title-transfer-form', multipart: true }) do |f| %>
+      <% if @title_transfer.errors.any? %>
+        <div id="error_explanation" class="alert alert-danger">
+          <strong><%= pluralize(@title_transfer.errors.count, 'error') %> prohibited this title transfer from being saved:</strong>
+          <ul>
+            <% @title_transfer.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">1. Vehicle &amp; Sale Details</legend>
+        <div class="transfer-grid">
+          <div class="form-group transfer-span-2">
+            <%= f.label :vehicle_id, 'Vehicle' %>
+            <%= f.select :vehicle_id,
+                         options_for_select(
+                           @available_vehicles.map do |v|
+                             [
+                               "#{vehicle_title(v)} — VIN #{v.vin} (#{v.asking_price ? humanized_money_with_symbol(v.asking_price) : 'No price'})",
+                               v.id,
+                               {
+                                 'data-price' => (v.asking_price ? format('%.2f', v.asking_price.to_f) : ''),
+                                 'data-mileage' => v.mileage.to_s,
+                                 'data-title-type' => (v.mileage.to_i > 100 ? 'existing_title' : 'mso')
+                               }
+                             ]
+                           end,
+                           @title_transfer.vehicle_id
+                         ),
+                         { prompt: 'Select a vehicle from inventory' },
+                         class: 'form-control',
+                         required: true,
+                         id: 'title_transfer_vehicle_id',
+                         data: { original_vehicle_id: (@title_transfer.persisted? ? @title_transfer.vehicle_id_was || @title_transfer.vehicle_id : '') } %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :purchase_date, 'Purchase Date' %>
+            <%= f.date_field :purchase_date, class: 'form-control', required: true %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :sale_price, 'Sale Price (USD)' %>
+            <%= f.text_field :sale_price, class: 'form-control', required: true, placeholder: '78900.00' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :odometer_reading, 'Odometer Reading (miles)' %>
+            <%= f.number_field :odometer_reading, class: 'form-control', required: true, min: 0 %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :title_type, 'Current Ownership Document' %>
+            <%= f.select :title_type,
+                         [
+                           ['Manufacturer Statement of Origin (MSO — New)', 'mso'],
+                           ['Existing Certificate of Title (Pre-Owned / Demo)', 'existing_title']
+                         ],
+                         {},
+                         class: 'form-control' %>
+          </div>
+
+          <div class="form-group transfer-span-2">
+            <div class="checkbox">
+              <label>
+                <%= f.check_box :has_lien, id: 'title_transfer_has_lien' %>
+                Vehicle has an active lien / payoff requiring lien release
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group transfer-span-2" id="lienholder-name-group" style="<%= 'display:none;' unless @title_transfer.has_lien? %>">
+            <%= f.label :lienholder_name, 'Lienholder Name' %>
+            <%= f.text_field :lienholder_name, class: 'form-control', placeholder: 'e.g. Lucid Financial Services' %>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">2. Buyer &amp; Governing Jurisdiction</legend>
+        <div class="transfer-grid">
+          <div class="form-group transfer-span-2">
+            <%= f.label :buyer_name, 'Buyer Full Legal Name' %>
+            <%= f.text_field :buyer_name, class: 'form-control', required: true, placeholder: 'Jordan Patel' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_email, 'Buyer Email (optional)' %>
+            <%= f.email_field :buyer_email, class: 'form-control', placeholder: 'buyer@example.com' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_phone, 'Buyer Phone (optional)' %>
+            <%= f.telephone_field :buyer_phone, class: 'form-control', placeholder: '(555) 123-4567' %>
+          </div>
+
+          <div class="form-group transfer-span-2">
+            <%= f.label :buyer_address, 'Street Address' %>
+            <%= f.text_field :buyer_address, class: 'form-control', required: true, placeholder: '7373 Gateway Blvd' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_city, 'City' %>
+            <%= f.text_field :buyer_city, class: 'form-control', required: true, placeholder: 'Newark' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :jurisdiction_code, 'State / Canadian Province' %>
+            <%= f.select :jurisdiction_code,
+                         grouped_options_for_select(@jurisdiction_options, @title_transfer.jurisdiction_code),
+                         { prompt: 'Select US State or Canadian Province' },
+                         class: 'form-control', required: true, id: 'title_transfer_jurisdiction_code' %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :buyer_postal_code, 'ZIP / Postal Code' %>
+            <%= f.text_field :buyer_postal_code, class: 'form-control', required: true, placeholder: '94560 or M5V 2T6' %>
+          </div>
+        </div>
+      </fieldset>
+
+      <% existing_docs = @existing_documents_by_type || {} %>
+      <% ownership_doc_type = @title_transfer.title_type == 'existing_title' ? 'existing_title_document' : 'mso_document' %>
+      <%
+        document_items = [
+          {
+            label: 'Ownership Document (MSO or Existing Title)',
+            rule_flag: 'always',
+            doc_type: ownership_doc_type,
+            ownership: true
+          },
+          {
+            label: 'Signed Dealer Bill of Sale',
+            rule_flag: 'bill_of_sale_required',
+            doc_type: 'bill_of_sale'
+          },
+          {
+            label: 'Signed Odometer Disclosure Statement',
+            rule_flag: 'odometer_disclosure_required',
+            doc_type: 'odometer_disclosure'
+          },
+          {
+            label: 'Notarized Title Assignment / Application',
+            rule_flag: 'notarization_required',
+            doc_type: 'notarized_title'
+          },
+          {
+            label: 'Lien Release / Payoff Letter',
+            rule_flag: 'has_lien',
+            doc_type: 'lien_release'
+          },
+          {
+            label: 'Physical VIN Verification / Inspection Certificate',
+            rule_flag: 'vin_inspection_required',
+            doc_type: 'vin_inspection'
+          },
+          {
+            label: 'State / Provincial Safety Inspection Certificate',
+            rule_flag: 'safety_inspection_required',
+            doc_type: 'safety_inspection'
+          },
+          {
+            label: 'Buyer Proof of Insurance',
+            rule_flag: 'proof_of_insurance_required',
+            doc_type: 'proof_of_insurance'
+          },
+          {
+            label: 'Canada Customs (CBSA) & Transport Canada RIV Form 1',
+            rule_flag: 'customs_riv_required',
+            doc_type: 'customs_riv'
+          }
+        ]
+      %>
+      <fieldset class="transfer-fieldset">
+        <legend class="eyebrow">3. Required Document Uploads</legend>
+        <p class="muted small">Upload the document inside each box marked <strong>Required</strong> for the selected state or province. Uploading a document satisfies that requirement; the transfer cannot proceed until all required documents are uploaded (PDF, JPG, PNG, GIF, WEBP, DOC/DOCX, TXT; max 10 MB).</p>
+        <div class="transfer-checklist-inputs">
+          <% app_docs = existing_docs['title_application'] || [] %>
+          <div class="checkbox checklist-upload-box" data-rule-flag="always" data-doc-type="title_application" data-has-existing="<%= app_docs.any? %>">
+            <div class="checklist-box-header">
+              <strong data-title-application-label>
+                <%= @selected_rule ? "#{@selected_rule.name} Title Application (#{@selected_rule.required_forms.first})" : 'State / Provincial Title Application' %>
+              </strong>
+              <span class="checklist-tag checklist-tag-req">Required</span>
+            </div>
+            <div class="checklist-upload-row">
+              <% if app_docs.any? %>
+                <span class="checklist-uploaded-file">Uploaded: <strong><%= app_docs.first.filename %></strong></span>
+              <% end %>
+              <label class="checklist-upload-label" for="doc_upload_title_application">
+                <%= app_docs.any? ? 'Upload replacement / additional:' : 'Upload document:' %>
+              </label>
+              <%= file_field_tag 'title_transfer[uploaded_documents][title_application]',
+                                 id: 'doc_upload_title_application',
+                                 class: 'document-file-input',
+                                 data: { doc_upload_input: true },
+                                 accept: '.pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.doc,.docx' %>
+            </div>
+          </div>
+
+          <% document_items.each do |item| %>
+            <% item_docs = existing_docs[item[:doc_type]] || [] %>
+            <div class="checkbox checklist-upload-box"
+                 data-rule-flag="<%= item[:rule_flag] %>"
+                 data-doc-type="<%= item[:doc_type] %>"
+                 data-has-existing="<%= item_docs.any? %>"
+                 <% if item[:ownership] %>
+                   data-ownership-box="true"
+                   data-has-mso="<%= (existing_docs['mso_document'] || []).any? %>"
+                   data-has-existing-title="<%= (existing_docs['existing_title_document'] || []).any? %>"
+                 <% end %>>
+              <div class="checklist-box-header">
+                <strong data-doc-box-label><%= item[:label] %></strong>
+                <% if item[:rule_flag] == 'always' %>
+                  <span class="checklist-tag checklist-tag-req">Required</span>
+                <% else %>
+                  <span class="checklist-tag" data-flag-badge></span>
+                <% end %>
+              </div>
+              <div class="checklist-upload-row">
+                <% if item_docs.any? %>
+                  <span class="checklist-uploaded-file">Uploaded: <strong><%= item_docs.first.filename %></strong></span>
+                <% end %>
+                <label class="checklist-upload-label" for="doc_upload_<%= item[:doc_type] %>">
+                  <%= item_docs.any? ? 'Upload replacement / additional:' : 'Upload document:' %>
+                </label>
+                <%= file_field_tag "title_transfer[uploaded_documents][#{item[:doc_type]}]",
+                                   id: "doc_upload_#{item[:doc_type]}",
+                                   class: 'document-file-input',
+                                   data: { doc_upload_input: true },
+                                   accept: '.pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.doc,.docx' %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="form-group transfer-notes-group">
+          <%= f.label :notes, 'Internal Compliance Notes (optional)' %>
+          <%= f.text_area :notes, rows: 3, class: 'form-control', placeholder: 'e.g. Dealer ELT reference number, county clerk office, or pending buyer item' %>
+        </div>
+      </fieldset>
+
+      <div id="missing-documents-warning" class="alert alert-warning" style="display:none;" role="alert"></div>
+
+      <div class="form-actions">
+        <%= link_to 'Cancel', (@title_transfer.persisted? ? title_transfer_path(@title_transfer) : title_transfers_path), class: 'btn btn-default' %>
+        <%= f.submit 'Run Ruleset Check & Save', class: 'btn btn-primary', id: 'title-transfer-submit' %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render 'rule_preview', rule: @selected_rule %>
+</div>

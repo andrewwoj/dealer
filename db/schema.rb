@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20150220225029) do
+ActiveRecord::Schema.define(version: 20261216160000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -36,6 +36,56 @@ ActiveRecord::Schema.define(version: 20150220225029) do
     t.boolean "processed", default: false, null: false
     t.boolean "primary", default: false
     t.index ["vehicle_id"], name: "index_images_on_vehicle_id"
+  end
+
+  create_table "title_transfer_documents", force: :cascade do |t|
+    t.bigint "title_transfer_id", null: false
+    t.string "document_type", null: false
+    t.string "filename", null: false
+    t.string "content_type", null: false
+    t.integer "byte_size", null: false
+    t.binary "file_data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title_transfer_id", "document_type"], name: "index_title_transfer_docs_on_transfer_and_type"
+    t.index ["title_transfer_id"], name: "index_title_transfer_documents_on_title_transfer_id"
+  end
+
+  create_table "title_transfers", force: :cascade do |t|
+    t.bigint "vehicle_id", null: false
+    t.string "buyer_name", null: false
+    t.string "buyer_email"
+    t.string "buyer_phone"
+    t.string "buyer_address", null: false
+    t.string "buyer_city", null: false
+    t.string "jurisdiction_code", null: false
+    t.string "buyer_postal_code", null: false
+    t.date "purchase_date", null: false
+    t.integer "sale_price_cents", null: false
+    t.integer "odometer_reading", null: false
+    t.string "title_type", default: "mso", null: false
+    t.boolean "has_lien", default: false, null: false
+    t.string "lienholder_name"
+    t.boolean "title_document_verified", default: false, null: false
+    t.boolean "bill_of_sale_signed", default: false, null: false
+    t.boolean "odometer_disclosure_signed", default: false, null: false
+    t.boolean "notarization_completed", default: false, null: false
+    t.boolean "lien_release_verified", default: false, null: false
+    t.boolean "vin_inspection_completed", default: false, null: false
+    t.boolean "safety_inspection_completed", default: false, null: false
+    t.boolean "proof_of_insurance_verified", default: false, null: false
+    t.boolean "customs_riv_cleared", default: false, null: false
+    t.string "status", default: "pending_requirements", null: false
+    t.date "filing_deadline"
+    t.integer "title_fee_cents", default: 0, null: false
+    t.text "compliance_summary"
+    t.datetime "completed_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["jurisdiction_code"], name: "index_title_transfers_on_jurisdiction_code"
+    t.index ["status"], name: "index_title_transfers_on_status"
+    t.index ["vehicle_id"], name: "index_title_transfers_on_vehicle_id"
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
@@ -82,4 +132,6 @@ ActiveRecord::Schema.define(version: 20150220225029) do
   end
 
   add_foreign_key "images", "vehicles"
+  add_foreign_key "title_transfer_documents", "title_transfers"
+  add_foreign_key "title_transfers", "vehicles"
 end

@@ -59,6 +59,11 @@
           </div>
         <% end %>
       </dl>
+      <% if current_user&.admin? && @vehicle.active? %>
+        <div class="vehicle-transfer-cta">
+          <%= link_to 'Start Title Transfer', new_title_transfer_path(vehicle_id: @vehicle.id), class: 'btn btn-primary' %>
+        </div>
+      <% end %>
     </div>
   </div>
 
