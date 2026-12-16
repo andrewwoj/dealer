@@ -15,17 +15,18 @@ Rails.application.routes.draw do
         end
       end
     end
+
+    resources :title_transfers, only: [:index, :show, :new, :create, :edit, :update] do
+      collection do
+        get :rules
+        get 'rules/:jurisdiction_code', action: :rule_details, as: :rule_details
+      end
+      member do
+        patch :complete
+      end
+    end
   end
 
   resources :vehicles, only: [:index, :show]
   resources :contacts, only: [:new, :create]
-  resources :title_transfers, only: [:index, :show, :new, :create, :edit, :update] do
-    collection do
-      get :rules
-      get 'rules/:jurisdiction_code', action: :rule_details, as: :rule_details
-    end
-    member do
-      patch :complete
-    end
-  end
 end

@@ -14,7 +14,9 @@
         <nav class="site-navigation" aria-label="Main navigation">
           <%= link_to 'Home', root_path, aria: { current: ('page' if current_page?(root_path)) } %>
           <%= link_to 'Inventory', vehicles_path, aria: { current: ('page' if current_page?(vehicles_path)) } %>
-          <%= link_to 'Title Transfers', title_transfers_path, aria: { current: ('page' if controller_name == 'title_transfers') } %>
+          <% if current_user&.admin? %>
+            <%= link_to 'Title Transfers', title_transfers_path, aria: { current: ('page' if controller_name == 'title_transfers') } %>
+          <% end %>
           <%= link_to 'Contact Us', new_contact_path, aria: { current: ('page' if current_page?(new_contact_path)) } %>
           <%= link_to 'About', page_path('about'), aria: { current: ('page' if current_page?(page_path('about'))) } %>
         </nav>

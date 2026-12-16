@@ -47,7 +47,44 @@ require 'rails_helper'
 RSpec.describe TitleTransfersController, type: :controller do
   let(:vehicle) { create(:vehicle, asking_price_cents: 7_890_000, mileage: 19) }
 
-  describe 'GET #index' do
+  context 'non-admin users' do
+    it 'prevents unauthenticated and non-admin users from accessing title transfer actions' do
+      transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA')
+
+      get :index
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to match(/^You are not an admin/)
+
+      get :show, params: { id: transfer.id }
+      expect(response).to redirect_to(root_url)
+
+      get :new
+      expect(response).to redirect_to(root_url)
+
+      post :create, params: { title_transfer: { vehicle_id: vehicle.id } }
+      expect(response).to redirect_to(root_url)
+
+      get :edit, params: { id: transfer.id }
+      expect(response).to redirect_to(root_url)
+
+      patch :update, params: { id: transfer.id, title_transfer: { buyer_name: 'Blocked' } }
+      expect(response).to redirect_to(root_url)
+
+      patch :complete, params: { id: transfer.id }
+      expect(response).to redirect_to(root_url)
+
+      get :rules
+      expect(response).to redirect_to(root_url)
+
+      get :rule_details, params: { jurisdiction_code: 'CA', format: :json }
+      expect(response).to redirect_to(root_url)
+    end
+  end
+
+  context 'admin users' do
+    login_admin
+
+    describe 'GET #index' do
     it 'renders the index template and lists title transfers' do
       transfer = create(:title_transfer, vehicle: vehicle, jurisdiction_code: 'CA')
       get :index
@@ -199,5 +236,6 @@ RSpec.describe TitleTransfersController, type: :controller do
       get :rule_details, params: { jurisdiction_code: 'ZZ', format: :json }
       expect(response).to have_http_status(:not_found)
     end
+  end
   end
 end

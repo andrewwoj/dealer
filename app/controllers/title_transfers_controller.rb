@@ -1,4 +1,5 @@
 class TitleTransfersController < ApplicationController
+  before_action :ensure_admin
   before_action :set_title_transfer, only: [:show, :edit, :update, :complete]
   before_action :load_form_collections, only: [:new, :create, :edit, :update]
 
