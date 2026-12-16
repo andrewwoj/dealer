@@ -39,6 +39,10 @@ $(document).on('ready turbolinks:load', function() {
     var $input = $box.find('[data-doc-upload-input]');
     var $label = $box.find('.checklist-upload-label');
 
+    var previousType = $box.attr('data-doc-type');
+    if (previousType && previousType !== docType) {
+      $input.val('');
+    }
     $box.attr('data-doc-type', docType);
     $box.attr('data-has-existing', hasExisting ? 'true' : 'false');
     $input.attr('name', 'title_transfer[uploaded_documents][' + docType + ']');
