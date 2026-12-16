@@ -4,9 +4,9 @@ module TitleTransfers
 
     class Rule
       ATTRS = %i[
-        code name country agency filing_deadline_days electronic_filing
-        title_fee_cents notarization_required bill_of_sale_required
-        odometer_disclosure_required lien_release_required
+        code name country agency filing_deadline_days filing_deadline_unit
+        electronic_filing title_fee_cents notarization_required
+        bill_of_sale_required odometer_disclosure_required lien_release_required
         vin_inspection_required safety_inspection_required
         emissions_ev_exempt proof_of_insurance_required
         temporary_tag_days customs_riv_required required_forms notes
@@ -20,6 +20,7 @@ module TitleTransfers
         @country = attrs.fetch('country')
         @agency = attrs.fetch('agency')
         @filing_deadline_days = attrs.fetch('filing_deadline_days').to_i
+        @filing_deadline_unit = attrs.fetch('filing_deadline_unit', 'calendar_days')
         @electronic_filing = attrs.fetch('electronic_filing')
         @title_fee_cents = attrs.fetch('title_fee_cents').to_i
         @notarization_required = !!attrs.fetch('notarization_required')
@@ -42,6 +43,10 @@ module TitleTransfers
 
       def canada?
         country == 'CA'
+      end
+
+      def business_days_deadline?
+        filing_deadline_unit == 'business_days'
       end
 
       def country_name

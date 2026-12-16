@@ -495,6 +495,7 @@ jurisdictions:
     country: US
     agency: Minnesota Driver and Vehicle Services (DVS)
     filing_deadline_days: 10
+    filing_deadline_unit: business_days
     electronic_filing: mandatory
     title_fee_cents: 825
     notarization_required: false
@@ -517,6 +518,7 @@ jurisdictions:
     country: US
     agency: Mississippi Department of Revenue (DOR) Title Bureau
     filing_deadline_days: 7
+    filing_deadline_unit: business_days
     electronic_filing: optional
     title_fee_cents: 900
     notarization_required: false
@@ -1069,6 +1071,7 @@ jurisdictions:
     country: US
     agency: Wisconsin Department of Transportation (WisDOT DMV)
     filing_deadline_days: 7
+    filing_deadline_unit: business_days
     electronic_filing: mandatory
     title_fee_cents: 16450
     notarization_required: false

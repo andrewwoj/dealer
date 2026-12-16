@@ -106,7 +106,21 @@ module TitleTransfers
 
     def filing_deadline_date
       return nil unless title_transfer.purchase_date
-      title_transfer.purchase_date + rule.filing_deadline_days.days
+      if rule.business_days_deadline?
+        add_business_days(title_transfer.purchase_date, rule.filing_deadline_days)
+      else
+        title_transfer.purchase_date + rule.filing_deadline_days.days
+      end
+    end
+
+    def add_business_days(start_date, business_days)
+      date = start_date
+      remaining = business_days
+      while remaining > 0
+        date += 1.day
+        remaining -= 1 unless date.saturday? || date.sunday?
+      end
+      date
     end
 
     def check_title_document
@@ -250,14 +264,15 @@ module TitleTransfers
       return Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed', 'Purchase date is required to calculate filing deadline.') unless deadline
 
       reference_date = title_transfer.completed_at ? title_transfer.completed_at.to_date : Date.current
+      unit_label = rule.business_days_deadline? ? 'business-day' : 'day'
       if reference_date <= deadline
         days_remaining = (deadline - reference_date).to_i
         Check.new(:filing_deadline, 'Statutory Filing Window', true, 'passed',
-                  "Within #{rule.name}'s #{rule.filing_deadline_days}-day filing window (due #{deadline.strftime('%b %d, %Y')}; #{days_remaining} days remaining).")
+                  "Within #{rule.name}'s #{rule.filing_deadline_days}-#{unit_label} filing window (due #{deadline.strftime('%b %d, %Y')}; #{days_remaining} days remaining).")
       else
         days_overdue = (reference_date - deadline).to_i
         Check.new(:filing_deadline, 'Statutory Filing Window', true, 'failed',
-                  "Past #{rule.name}'s #{rule.filing_deadline_days}-day dealer filing deadline (was due #{deadline.strftime('%b %d, %Y')}, #{days_overdue} days overdue).")
+                  "Past #{rule.name}'s #{rule.filing_deadline_days}-#{unit_label} dealer filing deadline (was due #{deadline.strftime('%b %d, %Y')}, #{days_overdue} days overdue).")
       end
     end
 

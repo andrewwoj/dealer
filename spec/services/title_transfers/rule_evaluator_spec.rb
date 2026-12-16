@@ -100,5 +100,18 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(result.passed?).to be(false)
       expect(result.failed_checks.map(&:key)).to include(:filing_deadline)
     end
+
+    it 'excludes weekends for business-day filing windows like Minnesota, Mississippi, and Wisconsin' do
+      # Friday Dec 4, 2026 + 7 business days = Tuesday Dec 15, 2026 (skips 2 weekends = 11 calendar days)
+      transfer = build(
+        :title_transfer,
+        vehicle: vehicle,
+        jurisdiction_code: 'WI',
+        purchase_date: Date.new(2026, 12, 4)
+      )
+      result = described_class.new(transfer).call
+
+      expect(result.filing_deadline_date).to eq(Date.new(2026, 12, 15))
+    end
   end
 end
