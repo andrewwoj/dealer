@@ -1,7 +1,8 @@
 class TitleTransferDocument < ApplicationRecord
   DOCUMENT_TYPES = %w[
     title_application
-    ownership_document
+    mso_document
+    existing_title_document
     bill_of_sale
     odometer_disclosure
     notarized_title

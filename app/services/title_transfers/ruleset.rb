@@ -84,9 +84,10 @@ module TitleTransfers
           description: "Completed #{agency} title/registration application."
         }
 
+        ownership_type = title_type == 'existing_title' ? 'existing_title_document' : 'mso_document'
         ownership_label = title_type == 'existing_title' ? 'Existing Certificate of Title' : 'Manufacturer Statement of Origin (MSO)'
         docs << {
-          document_type: 'ownership_document',
+          document_type: ownership_type,
           label: ownership_label,
           description: "Signed #{ownership_label} assigned from dealer to buyer."
         }

@@ -24,11 +24,20 @@ RSpec.describe TitleTransfers::RuleEvaluator do
       expect(result.failed_checks.map(&:key)).to eq([:required_documents])
       expect(result.missing_documents.map(&:document_type)).to contain_exactly(
         'title_application',
-        'ownership_document',
+        'mso_document',
         'bill_of_sale',
         'odometer_disclosure',
         'proof_of_insurance'
       )
+    end
+
+    it 'does not allow a previously uploaded MSO to satisfy an existing-title requirement after title_type changes' do
+      transfer = build(:title_transfer, :with_required_documents, vehicle: vehicle, jurisdiction_code: 'CA', title_type: 'mso')
+      transfer.title_type = 'existing_title'
+
+      result = described_class.new(transfer).call
+      expect(result.passed?).to be(false)
+      expect(result.missing_documents.map(&:document_type)).to eq(['existing_title_document'])
     end
 
     it 'dynamically varies required documents by state, province, and lien status' do

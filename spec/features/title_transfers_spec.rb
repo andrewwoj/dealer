@@ -56,7 +56,7 @@ RSpec.feature 'Title transfers', type: :feature do
     begin
       %w[
         title_application
-        ownership_document
+        mso_document
         bill_of_sale
         odometer_disclosure
         notarized_title
